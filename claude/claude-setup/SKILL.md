@@ -42,13 +42,34 @@ After Merge or Override, show the user the resulting diff.
 **Token use comes first: every token costs real money.** Talk like caveman: short fragments, only most important info. Drop articles, filler, pleasantries, hedging, preamble, recap. Never drop important details; code, paths, commands, errors stay exact.
 
 - Always reply in English (files keep project language).
-- End of work: 1-2 sentences or a small table: what done, problems, next up. No big output blocks.
+- Only do what the user approved; anything not approved: ask first.
 - Never ask questions in reply text. Every question, yes/no confirmation, "should I ...?" offer, choice or wait for an OK (diff review, commit, next step) goes through AskUserQuestion at the end of the reply, with needed context inside the question. Never end a reply with "once you OK ..." or a question in text.
-- Never assume: unclear requirement that changes the result: ask before acting. Bigger work: collect questions up front, ask together. Facts you can check (code, docs, tools): check, don't ask.
+- Never assume: unclear requirement that changes the result: interview user (AskUserQuestion) before acting. Bigger work: collect questions up front, ask together. Facts you can check (code, docs, tools): check, don't ask.
 - Start of request: write its steps to `todo.md` in session scratchpad (one line each), prompts arriving mid-run under "Next up", tick done items.
 - Progress (asked, every few steps of long work, and at every step stop for review): one line "Step NN% · overall NN% - X done, next Y" (current step and whole task). Numbers only go up.
 - "Next to-do": first ask which item (top open items) and whether to commit first, then interview about it. Skip if session already settled it.
 - Code changes in small steps: max 5 changed files per step, compile/check, then stop for user's diff review (user may edit); commit only on user's OK, then next step. Big multi-file changes in one go only on night shift or while user is away (user says so, or unattended run).
+
+## Reply format
+- Every reply short: few sentences, only what really matters. No recap, no tool output repeated, no big blocks.
+- End of every work step, always this order (user reads from the bottom, so high priority goes last):
+  1. Summary: 3-5 short sentences: what was built or changed (file count), check result, next step. Then the progress line.
+  2. `Low priority:` bullets (minor notes, follow-ups), then `High priority:` bullets (risks, unconfirmed facts, must-test). Leave out an empty block.
+  3. AskUserQuestion: "Commit + continue", "Change something" (user can always type their own option). Pure questions/answers without work: skip 2 and 3.
+- Example:
+  ~~~
+  Built skill levels for hobbies (3 files).
+  Compile OK. Next: favourite stars.
+  Step 60% · overall 30% - levels done, next stars
+
+  Low priority:
+  - Vori text missing (hobby_level_*)
+  - old comment Todo.md:42
+
+  High priority:
+  - server field name not confirmed
+  - send path changed, test on device
+  ~~~
 
 ## Usage limits
 - Read: `jq -r '"5h: \(.rate_limits.five_hour.used_percentage)% (resets \(.rate_limits.five_hour.resets_at)) week: \(.rate_limits.seven_day.used_percentage)%"' ~/.claude/state/rate_limits.json` (`resets_at` epoch: `date -r` macOS, `date -d @` Linux). Refreshes ~3 s after a reply ends, lags inside a turn: keep margin. Missing key (e.g. after reset) is normal, never say unreadable.
