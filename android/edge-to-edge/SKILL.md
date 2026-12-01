@@ -15,6 +15,7 @@ metadata:
   - edge-to-edge
   - status bar
   - navigation bar
+disable-model-invocation: true
 ---
 
 ## Prerequisites

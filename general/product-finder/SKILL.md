@@ -1,6 +1,7 @@
 ---
 name: product-finder
 description: Find a product cheaply (used or new) by searching willhaben, Kleinanzeigen, ricardo, tutti and eBay in parallel Safari tabs, then write an HTML report. Use when the user wants to buy or price-check something ("ich brauche X gebraucht"). Not for spec research.
+disable-model-invocation: true
 ---
 
 # Product finder

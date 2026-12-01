@@ -77,6 +77,7 @@ After Merge or Override, show the user the resulting diff.
 - Never overwrite/delete a local skill with the repo version without asking; merging (keep all rules of both) is fine.
 - Write skills in English; only content that must be in another language stays (say so in skill).
 - Project-specific skills: project's `.claude/skills/` only.
+- Lazy skills (not preloaded, `disable-model-invocation`): task matches → Read `~/.claude/skills/<name>/SKILL.md` and follow it. claude-setup (Claude settings/skill sync), domain-model-extractor (domain/ER diagram HTML), edge-to-edge (Compose insets/system bars), product-finder (cheap used-product search), screen-mockups (HTML redesign variants), summarize-and-generate-questions (exam prep, quizzes), vori-translator (Vorarlbergerisch strings).
 - SessionStart hook `update-skills.sh` (mode review/auto/off, set by `claude-setup`). Review: list changed skills with short diff summary (`git -C ~/.claude/skills-repo diff <installed>..HEAD -- <group>/<skill>`), install only after yes (`bash ~/.claude/skills/claude-setup/update-skills.sh --force --mode auto`). Auto: tell user what got installed. Conflict (changed here and elsewhere): merge both (keep all rules, newest wording wins), write to both places, push, tell user.
 ```
 

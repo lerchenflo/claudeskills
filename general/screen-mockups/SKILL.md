@@ -1,6 +1,7 @@
 ---
 name: screen-mockups
 description: HTML mockups of an existing screen - the current screen first, then 3-4 platform-conform redesign variants in one row. Use for mockups, design variants, redesign ideas, "how could this screen look" or before/after on any platform.
+disable-model-invocation: true
 ---
 
 # Screen mockups

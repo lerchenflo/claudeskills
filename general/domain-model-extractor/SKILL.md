@@ -1,6 +1,7 @@
 ---
 name: domain-model-extractor
 description: Extract a codebase's domain model (classes, tables, enums, relations; any language) into one interactive HTML diagram page. Use for domain model, data model, ER/entity diagram, class map, schema overview, or updating docs/domain-model.html.
+disable-model-invocation: true
 ---
 
 # Domain Model Extractor

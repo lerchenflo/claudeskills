@@ -1,6 +1,7 @@
 ---
 name: claude-setup
 description: Set up or update the user's Claude Code preferences on this device - global CLAUDE.md, status line, model/effort, skill sync with lerchenflo/claudeskills and the skill update hook. Use on a new device or when asked to set up, update or restore Claude settings or skills.
+disable-model-invocation: true
 ---
 
 # Claude setup

@@ -1,6 +1,7 @@
 ---
 name: vori-translator
 description: Translate and lint Vorarlbergerisch (Vori) strings in values-de-rAT/strings.xml and server strings-de-at.xml - fill missing keys, translate new EN/DE strings, fix drift. Use for de-rAT, Vori, Vorarlberg dialect or Austrian strings, or how to say something in Vori.
+disable-model-invocation: true
 ---
 
 # Vori translator (values-de-rAT + website strings-de-at)

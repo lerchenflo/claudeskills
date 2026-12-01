@@ -1,6 +1,7 @@
 ---
 name: summarize-and-generate-questions
 description: Exam prep from course material - set up a course folder (extract all files, course CLAUDE.md, study summary), summarize lecture decks, generate applied exam questions as an interactive HTML test or learning page. Use for practice questions, quiz, exam prep, "set up this course", "summarize all files".
+disable-model-invocation: true
 ---
 
 # Summarize and generate questions
