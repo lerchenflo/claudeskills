@@ -1,6 +1,6 @@
 ---
 name: domain-model-extractor
-description: Extract the domain model of a codebase in any language (classes, tables, documents, embedded types, enums and their relations) and generate one interactive HTML page from it - a draggable diagram with click and hover highlighting of relations, an inspector, a 3D view and a plain overview list, always in the same UI. Use this whenever the user asks for a domain model, data model, entity diagram, ER diagram, class map, schema overview or "a map of all the classes and how they relate", wants to see the entities of a project, or wants to update an existing docs/domain-model.html - even if they never say "domain model". Works for Kotlin, Java, TypeScript, Python, C#, Go, Ruby, PHP, Rust, Swift and plain SQL.
+description: Extract a codebase's domain model (classes, tables, enums, relations; any language) into one interactive HTML diagram page. Use for domain model, data model, ER/entity diagram, class map, schema overview, or updating docs/domain-model.html.
 ---
 
 # Domain Model Extractor

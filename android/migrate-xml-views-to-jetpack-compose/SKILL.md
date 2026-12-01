@@ -18,6 +18,7 @@ metadata:
   - interoperability
   - incremental adoption
   - UI development
+disable-model-invocation: true
 ---
 
 This skill guides through the process of migrating an existing Android XML View

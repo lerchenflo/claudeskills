@@ -1,6 +1,6 @@
 ---
 name: spring-delta-sync-endpoint
-description: How to add a /x/sync delta-sync endpoint to a Kotlin + Spring Boot + MongoDB backend so offline-capable clients can pull missed updates and deletions — two shapes, the simple id/timestamp-list diff and the race-safe version-watermark (monotonic counter) sync. Use whenever adding a sync endpoint, implementing delta/incremental sync, offline catch-up, soft delete for synced entities, or paginated sync responses. Trigger on phrases like "sync endpoint", "/sync", "delta sync", "incremental sync", "IdTimeStamp", "since version", "watermark", "offline sync", "client cache reconciliation". Builds on spring-boot-architecture; if the project has a local sync skill, read it for the concrete class names.
+description: Add a /x/sync delta-sync endpoint (id/timestamp diff or version watermark) to a Kotlin + Spring Boot + MongoDB backend for offline clients, incl. soft delete and paging. Use for sync endpoint, delta/incremental sync, offline catch-up.
 ---
 
 # Delta-sync endpoint (`/x/sync`)

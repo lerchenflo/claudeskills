@@ -1,6 +1,6 @@
 ---
 name: kmp-crash-guard
-description: Hunts for runtime crashes that the Kotlin compiler does not catch, in Kotlin Multiplatform, Compose Multiplatform, Jetpack Compose and Android projects. It covers duplicate or unsaveable LazyColumn/LazyRow/LazyGrid/Pager keys, `!!` and unsafe `as` casts, first()/[0]/getValue() on empty collections, toInt()/parse/decode on bad input, coerceIn with inverted bounds, Modifier weight/padding values that throw, uncaught coroutine exceptions, Ktor and serialization failures, Room constraint and migration crashes, back-stack underflow, and platform-only crashes. The platform crashes include expect/actual implementations that diverge (TODO stubs, null on iOS vs. a throw on Android, context holders that were never initialized), Android runtime permissions and API-level or targetSdk behaviour (SecurityException, PendingIntent flags, removeLast() on API < 35, exact alarms, foreground-service types, FileProvider), and iOS/iPad crashes (missing Info.plist usage strings, share sheets or action sheets without a popover anchor on iPad, orientation mismatch, Split View sizes, keyWindow null, Kotlin exceptions crossing into Swift without @Throws). The result is a ranked findings table with file:line, the concrete input that triggers each crash and a suggested fix, and edits happen only after the user agrees. Use it whenever the user asks for a crash check, crash audit, stability pass, "can this crash", "find NPEs", "check for !!", "duplicate key exception", "Key was already used", "IllegalArgumentException", "NoSuchElementException", "does this work on iPad", "permission crash", "check the actuals", "older Android versions", a pre-release or pre-merge safety pass, or reports an app that "closes itself" or "crashes sometimes". Also use it proactively after writing a new screen that has a list, parses input, or calls the network, even if the user doesn't say "crash".
+description: Find runtime crashes the Kotlin compiler misses in KMP/Compose/Android/iOS code (lazy keys, !!, casts, empty collections, parsing, coroutines, Room, permissions, API levels, iPad) and rank them with fixes; edits only after OK. Use for crash checks, "can this crash", pre-release passes.
 ---
 
 # KMP / Compose crash guard
@@ -48,40 +48,7 @@ concrete trigger, is much more useful.
 
 ## Edge-case sweep (step 4)
 
-For each screen or flow in scope, ask these questions. Each one maps to a catalog section.
-
-- **Empty:** first launch, empty DB, server returns `[]`, a filter hides everything, a search has
-  no hits. Does anything call `first()`, `[0]`, `max()`, `random()` or `reduce`, or compute
-  `pageCount - 1`?
-- **One element / boundaries:** the last item is deleted, the index equals `size`, a range has
-  `from > to`, `coerceIn(min, max)` gets `min > max` (for example when the container is smaller
-  than the content).
-- **Duplicates:** lists merged from two sources, pagination that overlaps, optimistic insert plus
-  a server echo, headers and items sharing one key space, several unsaved items using a
-  placeholder id such as 0 or -1, a date or name used as a key.
-- **Null from outside:** a JSON field that is nullable in practice but typed non-null, a Room
-  single-row query for a row that doesn't exist, Android APIs that return platform types
-  (intent extras, `getSystemService`, clipboard, `packageManager`).
-- **Bad input:** a number with a comma or spaces, empty text, a huge value that overflows `Int`, a
-  date like Feb 30, an unknown enum value from a newer server version.
-- **Timing:** a double tap that navigates twice or pops twice, an action after the screen has
-  left, a coroutine finishing after the list changed (a stale index), a flow collected while the
-  DB is migrating.
-- **Lifecycle:** process death with `rememberSaveable` holding a non-saveable or huge object
-  (Android only), no app installed to handle an Intent.
-- **expect/actual:** read every `actual` side by side with its siblings. Is one of them still a
-  `TODO()`? Does one return null where another throws? Does an Android actual read a context
-  holder that only the Activity initializes, even though the process can start from a push, an
-  alarm or a worker? Does an iOS actual call UIKit off Main?
-- **Android versions and permissions:** read `minSdk`/`targetSdk`. For each API newer than
-  minSdk, is there a version gate? For each permission-guarded call, is there a check right
-  before the call, and is the denied or revoked case handled? Are targetSdk behaviour changes
-  (PendingIntent flags, receiver export flags, FGS types, exact alarms) respected?
-- **iOS / iPad:** Info.plist has a usage string for every permission-using feature. The share
-  sheet and action sheets have a popover anchor (they crash on iPad otherwise). The orientation
-  plist matches the code. Layout survives Split View widths. No `keyWindow!!`. Every
-  Swift-called API has `@Throws`. Check `TARGETED_DEVICE_FAMILY` to know whether iPad ships at
-  all.
+Read before step 4: `references/edge-case-sweep-step-4.md`
 
 ## Severity
 

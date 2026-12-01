@@ -18,6 +18,7 @@ metadata:
   - shrinking
   - minification
   - obfuscation
+disable-model-invocation: true
 ---
 
 ## Step 1. Setup and configuration check

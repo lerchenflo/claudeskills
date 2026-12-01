@@ -1,6 +1,6 @@
 ---
 name: vori-translator
-description: Translates and reviews Vorarlbergerisch ("Vori", Vorarlberg Alemannic dialect) string resources in values-de-rAT/strings.xml of a Compose Multiplatform / Android app, and in a server's website texts (strings-de-at.xml next to strings-en.xml and strings-de.xml). It fills keys that are missing compared to the English values/strings.xml, translates new or changed English/German strings into Vori, and lints the existing de-rAT file for typos, spelling drift, Standard-German leftovers, broken placeholders and translations whose meaning no longer matches EN/DE. Use this skill whenever the user mentions de-rAT, values-de-rAT, strings-de-at, server/website texts, Vori, Vorarlbergerisch, Austrian or dialect strings, dialect app translations, missing Austrian keys, or asks how something would be said in Vorarlberg dialect, even if they don't name the skill. Writes translations straight into the file for the user to review with git diff, then compares the user's hand-corrections with its draft and folds the patterns back into the skill.
+description: Translate and lint Vorarlbergerisch (Vori) strings in values-de-rAT/strings.xml and server strings-de-at.xml - fill missing keys, translate new EN/DE strings, fix drift. Use for de-rAT, Vori, Vorarlberg dialect or Austrian strings, or how to say something in Vori.
 ---
 
 # Vori translator (values-de-rAT + website strings-de-at)

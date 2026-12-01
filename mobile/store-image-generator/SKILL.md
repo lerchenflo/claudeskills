@@ -1,6 +1,7 @@
 ---
 name: store-image-generator
-description: Produce finished app-store listing images - capture real screens off a running Android emulator or device, frame them on a brand-coloured background, overlay a marketing caption, and export at exactly the pixel sizes App Store Connect accepts; also exports the 1024x1024 / 512x512 store app icons and the 1024x500 Play Store feature graphic (Vorstellungsgrafik). Use this whenever the user mentions app store screenshots, store listing images, App Store Connect assets, Play Store graphics, store app icon, feature graphic, Vorstellungsgrafik, marketing screenshots, promo images for an app, screenshots with captions or text overlays, or says something like "I need images for the store", "make screenshots for the listing", or "my app store screenshots are outdated" - even if they don't name a pixel size or a store. Also use it when they want a single screenshot dressed up for a website, changelog, or release post.
+description: App Store / Play Store listing images - emulator screenshots framed with captions at exact store sizes, store icons and the Play feature graphic.
+disable-model-invocation: true
 ---
 
 # Store image generator

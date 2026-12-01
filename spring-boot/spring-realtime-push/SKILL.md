@@ -1,6 +1,6 @@
 ---
 name: spring-realtime-push
-description: How to wire realtime updates and push notifications in a Kotlin + Spring Boot backend — STOMP destinations or a sealed raw-WebSocket message type, plus one NotificationService that fans out WebSocket first and falls back to FCM (Firebase) and APNs push when the recipient is offline. Use whenever adding a new socket message type, a new push notification, a notifyX method, or setting up WebSocket + push delivery in a Spring Boot project. Trigger on phrases like "websocket message", "socket message type", "push notification", "FCM", "APNs", "Firebase push", "NotificationService", "realtime update", "live update", "broadcast to clients". Builds on spring-boot-architecture; if the project has a local realtime skill, read it for the concrete subtypes and method names.
+description: Wire realtime updates and push in Kotlin + Spring Boot - STOMP/WebSocket message types plus a NotificationService with FCM/APNs fallback. Use when adding a socket message type, push notification or notifyX method.
 ---
 
 # Realtime updates + push fallback

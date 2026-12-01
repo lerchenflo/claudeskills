@@ -1,6 +1,6 @@
 ---
 name: product-finder
-description: Find a product online as cheaply as possible, used or new, by searching marketplaces (willhaben, Kleinanzeigen, ricardo, tutti, eBay.de/.at) in parallel tabs of the user's own browser (Safari for now). Asks for the exact product and the max price first, then filters the results, checks the best listings and writes an HTML report with links to the Desktop. Use this whenever the user wants to buy, find or compare prices for a product or part, especially second-hand or nearby ("ich brauche X gebraucht", "find me a cheap ...", "is there a ... near me", "search willhaben/Kleinanzeigen/eBay for ...", "what does a used ... cost"), even if they don't say "search" or name a site. Not for researching facts or comparing product specs without buying.
+description: Find a product cheaply (used or new) by searching willhaben, Kleinanzeigen, ricardo, tutti and eBay in parallel Safari tabs, then write an HTML report. Use when the user wants to buy or price-check something ("ich brauche X gebraucht"). Not for spec research.
 ---
 
 # Product finder

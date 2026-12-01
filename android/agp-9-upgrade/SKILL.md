@@ -14,6 +14,7 @@ metadata:
   - AGP Migration
   - New AGP DSL
   - Migrate to built-in Kotlin
+disable-model-invocation: true
 ---
 
 ## Migration guide

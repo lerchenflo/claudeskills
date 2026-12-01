@@ -17,6 +17,7 @@ metadata:
   - backup
   - restore
   - implementation
+disable-model-invocation: true
 ---
 
 ## Fundamentals

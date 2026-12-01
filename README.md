@@ -70,7 +70,6 @@ Skills are grouped into folders here, but Claude Code expects them flat. Copy a 
 | Skill | What it does |
 |-------|--------------|
 | `claude-setup` | Sets up Claude Code on a device with the owner's preferences: global `CLAUDE.md`, status line (context, 5h and weekly limits), model, effort and skill sync with GitHub. Works from a to-do list, asks before it overrides an existing global `CLAUDE.md`, and lets you pick the skill update mode (review first, auto-install or off). Run it first on every new device. |
-| `skill-creator` | Creates and improves skills, runs evals and benchmarks, and tunes skill descriptions so they trigger reliably. |
 
 ### general
 
@@ -166,7 +165,6 @@ The owner's own skills and scripts are under the MIT License (`LICENSE`). Skills
 keep their own license, which lies in their folder:
 
 - `android/*`: Google's official Android skills ([android/skills](https://github.com/android/skills)), Apache License 2.0 (`LICENSE.txt`).
-- `claude/skill-creator`: Anthropic (`LICENSE.txt`).
 - `kmp-architecture/*`: based on skills by Philipp Lackner; his terms apply.
 
 ## Credits

@@ -1,6 +1,6 @@
 ---
 name: spring-boot-architecture
-description: House architecture for Kotlin + Spring Boot + MongoDB backends — feature packages with Controller / Service / LookupService / model, all Spring Data repositories in one `repository/` package registered via @EnableMongoRepositories, a LookupService that owns each repository so it can be injected anywhere without circular dependencies, plus core/ (exception handler, config, security) and util/ conventions. Use this skill whenever structuring a Spring Boot project, adding a feature/controller/service/repository/entity to a Spring Boot backend, deciding where a class should live, or fixing a circular dependency / BeanCurrentlyInCreationException. Trigger on phrases like "spring boot", "new feature", "new controller", "new service", "new repository", "MongoRepository", "lookup service", "circular dependency", "@Lazy", "package structure", "EnableMongoRepositories", "SecurityConfig", "GlobalExceptionHandler". For bootstrapping a fresh start.spring.io project (deps, JWT auth, WebSocket) use spring-boot-project-init. If the project has its own local skill (e.g. a project map), read that too — it lists the project's concrete deviations.
+description: House architecture for Kotlin + Spring Boot + MongoDB - feature packages (Controller/Service/LookupService/model), one repository/ package, core/ and util/. Use when adding or placing a controller, service, repository or entity, or fixing circular dependencies.
 ---
 
 # Spring Boot Architecture (Kotlin + MongoDB)

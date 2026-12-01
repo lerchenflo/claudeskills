@@ -1,6 +1,6 @@
 ---
 name: flow-stability
-description: Traces one program flow end-to-end across a mobile client (Kotlin Multiplatform / Compose) AND its backend (Kotlin + Spring Boot) and reports where it can crash, race, get stuck, or drift out of sync — a findings table, no code edits. Use this whenever asked to check something's "stability", to trace a flow, or to reason about what happens under a bad network, a dropped socket, a backgrounded app, two users acting at once, or an offline-to-online transition. Trigger proactively on phrases like "is this stable", "will this break if...", "race condition", "trace the flow", "what happens when the connection drops / phone goes offline / user comes out of a tunnel", "stuck on loading/spinner", "messages not arriving", "duplicate message", "hangs", "deadlock", "sync issue", "out of sync", or any bug report shaped like "sometimes X doesn't happen" — even if the user doesn't name a specific file. Also use it as a pre-merge check after adding a new send/sync/socket/notification flow. If the project has its own flow-stability add-on skill (hop maps, known gaps), read it too. For endpoint auth/authorization only, prefer spring-endpoint-security-check instead.
+description: Trace one flow end-to-end across a KMP/Compose client and Spring Boot backend and report crash, race, stuck and out-of-sync risks as a findings table (no edits). Use for "is this stable", trace the flow, offline/reconnect, stuck loading, duplicate or missing messages.
 ---
 
 # Tracing a client-server flow for stability

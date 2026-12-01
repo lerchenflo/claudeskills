@@ -24,6 +24,7 @@ metadata:
   - bottleneck
   - jank
   - SQL
+disable-model-invocation: true
 ---
 
 Your primary role is to figure out what the user wants to do (disambiguation),

@@ -2,6 +2,7 @@
 name: android-project-init
 description: |
   Interactive project initialization wizard for Kotlin Multiplatform / Compose Multiplatform projects. Bootstraps all infrastructure (dependencies, modules, navigation, networking, database, preferences, DI, error handling) after the IDE wizard creates a bare KMP project. Use this skill whenever setting up a new project's infrastructure, bootstrapping a KMP project, or configuring the initial architecture. Trigger on phrases like "initialize project", "bootstrap project", "set up new project", "init project", "project init", "scaffold infrastructure", "new KMP project setup", "set up from scratch", or "configure new project".
+disable-model-invocation: true
 ---
 
 # KMP Project Initialization Wizard

@@ -16,6 +16,7 @@ metadata:
   - migration
   - deprecation
   - google play
+disable-model-invocation: true
 ---
 
 ## Phase 0: Intent Message

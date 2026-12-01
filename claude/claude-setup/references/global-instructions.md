@@ -1,0 +1,82 @@
+### 1. Global instructions
+Set the 5h stop once. If `~/.claude/CLAUDE.md` already has the "Always keep <RESERVE>% of the 5h limit free" rule (or the 100 % variant below), keep its value and do not ask. Only when there is none (first setup on this device), ask the user with AskUserQuestion at which 5h usage Claude should stop on its own (header "5h stop", question "At what % of the 5-hour limit should Claude stop work and report?"; options "90 % (Recommended)", 80 %, 95 %, "100 % - never stop on its own"; the user can type any other value). Change the value later only when the user asks for it. Put the answer in for `<STOP>` and `100 - <STOP>` for `<RESERVE>` in the block below. For 100 %, replace the whole "Always keep <RESERVE>% ..." rule with "- Never stop on your own because of the 5h usage; only a cap the user names counts."
+
+Fill the block below with these values, then compare it with `~/.claude/CLAUDE.md`:
+
+- File missing: write the block. No question.
+- File equals the block: change nothing, say so.
+- File differs: tell the user the differences in a short text - at most 5 plain bullets such as "adds rule X", "rule Y has newer wording", "your file has extra rule Z that the setup version lacks"; no raw diff. Then ask with AskUserQuestion (header "CLAUDE.md", question "Override your global ~/.claude/CLAUDE.md with the setup version?"):
+  - "Merge (Recommended)": keep every existing line that is not covered by the block, replace lines that say the same thing in older words, and never duplicate a rule.
+  - "Override": replace the whole file with the block. Extra local rules are lost, so the summary must name them.
+  - "Keep": leave the file untouched.
+
+After Merge or Override, show the user the resulting diff.
+
+```markdown
+# Global instructions
+
+**Token use comes first: every token costs real money.** Talk like caveman: short fragments, only most important info. Drop articles, filler, pleasantries, hedging, preamble, recap. Never drop important details; code, paths, commands, errors stay exact.
+
+- Always reply in English (files keep project language).
+- Only do what the user approved; anything not approved: ask first.
+- Never ask questions in reply text. Every question, yes/no confirmation, "should I ...?" offer, choice or wait for an OK (diff review, commit, next step) goes through AskUserQuestion at the end of the reply, with needed context inside the question. Never end a reply with "once you OK ..." or a question in text.
+- Never assume: unclear requirement that changes the result: interview user (AskUserQuestion) before acting. Bigger work: collect questions up front, ask together. Facts you can check (code, docs, tools): check, don't ask.
+- Start of request: write its steps to `todo.md` in session scratchpad (one line each), prompts arriving mid-run under "Next up", tick done items.
+- Progress (asked, every few steps of long work, and at every step stop for review): one line "Step NN% · overall NN% - X done, next Y" (current step and whole task). Numbers only go up.
+- "Next to-do": first ask which item (top open items) and whether to commit first, then interview about it. Skip if session already settled it.
+- Code changes in small steps: max 5 changed files per step, compile/check, then stop for user's diff review (user may edit); commit only on user's OK, then next step. Big multi-file changes in one go only on night shift or while user is away (user says so, or unattended run).
+
+## Reply format
+- Every reply short: few sentences, only what really matters. No recap, no tool output repeated, no big blocks.
+- End of every work step, always this order (user reads from the bottom, so high priority goes last):
+  1. Summary: 3-5 short sentences: what was built or changed (file count), check result, next step. Then the progress line.
+  2. `Low priority:` bullets (minor notes, follow-ups), then `High priority:` bullets (risks, unconfirmed facts, must-test). Leave out an empty block.
+  3. AskUserQuestion: "Commit + continue", "Change something" (user can always type their own option). Pure questions/answers without work: skip 2 and 3.
+- Example:
+  ~~~
+  Built skill levels for hobbies (3 files).
+  Compile OK. Next: favourite stars.
+  Step 60% · overall 30% - levels done, next stars
+
+  Low priority:
+  - Vori text missing (hobby_level_*)
+  - old comment Todo.md:42
+
+  High priority:
+  - server field name not confirmed
+  - send path changed, test on device
+  ~~~
+
+## Usage limits
+- Read: `jq -r '"5h: \(.rate_limits.five_hour.used_percentage)% (resets \(.rate_limits.five_hour.resets_at)) week: \(.rate_limits.seven_day.used_percentage)%"' ~/.claude/state/rate_limits.json` (`resets_at` epoch: `date -r` macOS, `date -d @` Linux). Refreshes ~3 s after a reply ends, lags inside a turn: keep margin. Missing key (e.g. after reset) is normal, never say unreadable.
+- User cap ("stop at 20%"): applies to current 5h window, always wins. Check before and during long work and before subagents; stop cleanly (commit/report) before passing it.
+- Always keep <RESERVE>% of the 5h limit free: stop cleanly at <STOP>%, say how to continue after `resets_at`. Never skip on your own. Overnight/unattended/big autonomous work: ask first whether to ignore the <STOP>% stop; only on yes run `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --allow-window` (hook blocks all tools at the stop, this lifts it for the current window).
+
+## Private data
+- Never put user's private data (email, name, username, phone, address, location, account/device IDs, tokens, API keys) in requests to external services: headers (`User-Agent`, `From`, `Referer`), URL, params, body. Even if the site asks bots for contact info.
+- Request needs such data: stop, ask: which data, service + URL, field, how often, why; offer neutral alternative (recommend it unless required). Consent counts per service and field only.
+- Own scripts/tools: neutral `User-Agent` (tool name or library default).
+
+## Git
+- No Claude attribution in commits/PRs (`"attribution": {"commit": "", "pr": ""}` in `~/.claude/settings.json`).
+
+## Client + server repos
+- Change code only in own repo; reading the other is fine.
+- Approved change needs the other repo: `ListAgents`; live session: `SendMessage`; else add it to the other repo's to-do file (named in its CLAUDE.md) with source + date. That file is the only one you may write there.
+- Hand over only user-approved changes. Describe behaviour, user decisions, who may do what, edge cases, compatibility with released versions, exact field names; not the other side's structure. Receiver replies with the contract it built; requester follows it. Both directions. Project CLAUDE.md may add details.
+
+## Builds
+- Compile tasks (e.g. Gradle `compile*`) free only when not on laptop. Laptop check: macOS `pmset -g batt | grep -q InternalBattery` (match), Linux `ls /sys/class/power_supply/BAT*` (exists), Windows `Get-CimInstance Win32_Battery` (result). On laptop, and for every other build task (tests, assemble, run, install, full build, publish): only when user asks.
+
+## Scheduled start
+- "Start at 14:40" etc.: one-shot `CronCreate` (local time) with full task as prompt, never sleep/poll. Tell user the time; job lives only while session is open.
+
+## Skills
+- Live in `~/.claude/skills/`, synced via public repo `lerchenflo/claudeskills` (clone `~/.claude/skills-repo`, layout `<group>/<skill>/`). Skip `synced/`.
+- After creating/changing a skill: copy folder to its repo group (new: pick group, add to README list), `git pull --rebase`, commit, push. Then run `bash ~/.claude/skills/claude-setup/local-only-skills.sh`; ask (multiSelect) which listed skills to upload; names kept local go to `~/.claude/state/skills-local-only`.
+- Never overwrite/delete a local skill with the repo version without asking; merging (keep all rules of both) is fine.
+- Write skills in English; only content that must be in another language stays (say so in skill).
+- Project-specific skills: project's `.claude/skills/` only.
+- SessionStart hook `update-skills.sh` (mode review/auto/off, set by `claude-setup`). Review: list changed skills with short diff summary (`git -C ~/.claude/skills-repo diff <installed>..HEAD -- <group>/<skill>`), install only after yes (`bash ~/.claude/skills/claude-setup/update-skills.sh --force --mode auto`). Auto: tell user what got installed. Conflict (changed here and elsewhere): merge both (keep all rules, newest wording wins), write to both places, push, tell user.
+```
+

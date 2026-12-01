@@ -1,6 +1,6 @@
 ---
 name: screen-mockups
-description: Builds side-by-side HTML mockups of an existing app or web screen - the current screen first (a screenshot the user gives, or one the agent captures itself from an Android emulator or device, an iOS simulator, a desktop window or a web page), then 3-4 clearly different redesign variants that follow the platform's design system (Material 3, Apple HIG, Windows/macOS desktop, web) and the app's own theme, all in ONE horizontal row that never wraps, opened in the browser. Use it whenever the user asks for mockups, design variants, redesign ideas, UI alternatives, "how could this screen look", "make this prettier, show me options", or a before/after comparison of a screen or part of a screen - on any platform, even if they never say "mockup".
+description: HTML mockups of an existing screen - the current screen first, then 3-4 platform-conform redesign variants in one row. Use for mockups, design variants, redesign ideas, "how could this screen look" or before/after on any platform.
 ---
 
 # Screen mockups

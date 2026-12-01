@@ -37,6 +37,7 @@ metadata:
   - static analysis
   - target sdk
   - user consent
+disable-model-invocation: true
 ---
 
 # Play Policy Insights: data safety, login credentials, and restricted permissions

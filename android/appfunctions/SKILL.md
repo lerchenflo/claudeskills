@@ -22,6 +22,7 @@ metadata:
   - AI
   - LLM
   - MCP
+disable-model-invocation: true
 ---
 
 Analyzes Android apps to identify key user workflows to expose as AppFunctions,
