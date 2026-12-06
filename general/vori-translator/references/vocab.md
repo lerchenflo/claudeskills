@@ -80,7 +80,16 @@ To add a word (learning loop): one row, the rejected draft form in **avoid**.
 | Bestenliste | Highscores | Bestenliste | |
 | Zeichen | Zeicha | Zeichen | |
 | Feld | Feald | Feld | |
-| Spalte | Spalte | Spalta | also after ihra/da ("vo ihra Spalte"); "Spalta" was a hand-fix slip, user confirmed 2026-10-28 |
+| Spalte | Spalta | Spalte | user 2026-12-06: Spalta everywhere (replaces the 2026-10-28 "Spalte"), singular too ("uf a Spalta") |
+| Scheibe / Scheiben | Schieba | Scheibe, Scheiba | draft Scheibe / Scheiba → fixed; same form for singular and plural ("a eigene Schieba", "Power-Schieba") |
+| Angabe | Angab | Agab, Angabe | draft Agab → fixed ("Kua Angab") |
+| Anreise | Anreise | Areise | draft Areise → fixed |
+| zeichnen / zeichne! | zeichna / Zeichne | Zeichn | draft imperative Zeichn → fixed ("Zeichne a Gebiet") |
+| herum / um … herum | umme | uma | draft "ums Gebiet uma" → fixed "ums Gebiet umme" |
+| dauern (take time) | brucha | dura | draft "kann a paar Minuta dura" → fixed "kann a paar Minuta brucha" |
+| um ihn zu … | zum ean … | | draft "zum dean entferna" → fixed "zum ean entferna"; dean stays for "diesen" and the relative "den" |
+| gehen (sie, pl) / entgehen | gond / entgond | | draft "kua Nochricht … entgoht" → fixed "kua Nochrichta … entgond" |
+| Wie heißt du? | Wie hoasesch du? | | draft "Wie söllama di nenna?" → fixed |
 | Haus / nach Hause | Hus / huam | ham | "ham" inside a joke string the project add-on lists is on purpose |
 | Schnecken | Schneagga | Schnecken | |
 | Werkzeuge | Werkzüg | Werkzeuge | |

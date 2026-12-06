@@ -30,6 +30,8 @@ has written yet. Single words and their wrong drafts live in vocab.md, not here.
 word isn't in the files, prefer the plainer spelling. Known traps: bei stays bei
 (only "beim" → bem); a final -n that isn't an -en ending stays (Seilbahn); the
 dative plural keeps -n (mit Freunden); the noun prefix Zu- stays (Zugangsdata);
+An- stays in the nouns Angab and Anreise (drafts Agab, Areise → fixed; the verb prefix still
+shifts: azoaga, arufa);
 Berg, Bauch, Montag don't shift; long technical compounds keep Standard spelling
 and only shift the ending (Benachrichtigunga, Datenschutzerklärung). Don't coin
 compressed adverbs ("S letzte mol aktualisiert", not "Zletscht").
