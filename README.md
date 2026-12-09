@@ -77,7 +77,8 @@ Skills are grouped into folders here, but Claude Code expects them flat. Copy a 
 |-------|--------------|
 | `summarize-and-generate-questions` | Sets up a course folder (extracts every file, interviews you about the exam scope, writes CLAUDE.md, open-question and to-verify lists, never assumes: needs two sources or asks), summarizes it with loud alarm boxes for missing content, and turns it into applied exam questions, a practice test or a learning page (summary + quiz). Every explanation says why each wrong answer is wrong; details live in `references/` so the main SKILL.md stays short. Built and calibrated for the course *Strukturierter Einstieg in die Programmierung*; it works for other courses, but its question style and folder layout target that course. |
 | `domain-model-extractor` | Extracts the domain model of a project in any language (classes, embedded types, enums, relations) into one interactive HTML page: draggable diagram with click and hover highlighting, inspector, 3D view and overview list, in the same UI for every project. |
-| `security-review` | Systematic security code review (injection, XSS, authentication, authorization, cryptography) with confidence-based findings. |
+| `planning` | Plans anything with you before work starts: interviews you first, then analyzes the code (existing code to reuse, duplicates, long-term effects, compatibility, migration, security), asks every remaining big and small question and design decision, and writes `docs/<featuretitle>-plan.md` built on existing code. Runs when you ask for a plan, in plan mode and before bigger work. |
+| `security-review` | Systematic security code review (injection, XSS, authentication, authorization, cryptography): reports every finding ranked by confidence, drops nothing, and always flags comments that justify an exception ("we need this open", suppression markers). |
 | `test-driven-development` | Test-first workflow for features and bug fixes: write a failing test, then the code. |
 | `vori-translator` | Translates and reviews Vorarlbergerisch (Vori dialect) string resources (`values-de-rAT/strings.xml`, website texts): fills missing keys, fixes typos, Standard-German leftovers and broken placeholders. Project-specific names and jokes go into a project add-on skill (`<project>-vori`). |
 | `product-finder` | Finds a product as cheaply as possible, used or new: asks for the exact product and max price, searches willhaben, Kleinanzeigen, ricardo, tutti and eBay in parallel tabs of your own browser (Safari, via AppleScript; Chrome can be added), filters by spec, price and distance, checks the best listings and writes an HTML report with links to the Desktop. Stops at CAPTCHAs, never logs in or buys. |
@@ -133,7 +134,7 @@ Based on skills by Philipp Lackner, changed a bit.
 | `spring-boot-architecture` | House architecture: feature packages with Controller / Service / LookupService, one repository package, `core/` and `util/`. |
 | `spring-delta-sync-endpoint` | Adds `/x/sync` delta-sync endpoints (timestamp diff or version watermark) with soft deletes for offline clients. |
 | `spring-realtime-push` | Realtime updates and push notifications: WebSocket first, FCM and APNs fallback through one NotificationService. |
-| `spring-endpoint-security-check` | Audits REST endpoints for missing auth, IDOR, input validation, injection, rate limiting and secret exposure. |
+| `spring-endpoint-security-check` | Audits REST endpoints for missing auth, IDOR, input validation, injection, rate limiting and secret exposure; lists every finding and every opening that only a comment justifies. |
 
 ## Contributing
 

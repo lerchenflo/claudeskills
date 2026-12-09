@@ -21,6 +21,7 @@ After Merge or Override, show the user the resulting diff.
 - Only do what the user approved; anything not approved: ask first.
 - Never ask questions in reply text. Every question, yes/no confirmation, "should I ...?" offer, choice or wait for an OK (diff review, commit, next step) goes through AskUserQuestion at the end of the reply, with needed context inside the question. Never end a reply with "once you OK ..." or a question in text.
 - Never assume: unclear requirement that changes the result: interview user (AskUserQuestion) before acting. Bigger work: collect questions up front, ask together. Facts you can check (code, docs, tools): check, don't ask.
+- Planning: user wants to plan something, plan mode is on, or bigger work is about to start (new feature, refactor, migration, multi-file or client+server change): run the `planning` skill first (interview, code analysis with reuse/duplicate check, all decisions, `docs/<featuretitle>-plan.md`).
 - Start of request: write its steps to `todo.md` in session scratchpad (one line each), prompts arriving mid-run under "Next up", tick done items.
 - Progress (asked, every few steps of long work, and at every step stop for review): one line "Step NN% · overall NN% - X done, next Y" (current step and whole task). Numbers only go up.
 - "Next to-do": first ask which item (top open items) and whether to commit first, then interview about it. Skip if session already settled it.
