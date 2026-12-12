@@ -246,3 +246,6 @@ To add a word (learning loop): one row, the rejected draft form in **avoid**.
 | Erfolgreich … | (usually dropped: "Usgloggt") | | |
 | Keine Ahnung | Keine Ahnung (stand-alone reply) / kua Ahnung (inside a sentence) | | |
 | Heißluftballon | Heißluftballo | | |
+| eintragen (du-imperative) | Träg … i | Trag | draft "Trag dine Hobbys … i" → fixed |
+| anhängen | ahänga | anhängen | draft "a einzelne Optiona hänga" → fixed "für einzelne Optiona ahänga" |
+| AI / KI (the assistant, generic) | Chatbot | AI-Chat, KI-Chat, KI | user 2026-12-12: "Chatbot" replaces "AI" ("Kuan Chatbot Chat"); product names stay (Meta AI, "My AI") |
