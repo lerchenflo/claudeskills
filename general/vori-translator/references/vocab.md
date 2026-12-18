@@ -148,7 +148,9 @@ To add a word (learning loop): one row, the rejected draft form in **avoid**.
 | hier | do | hier | "Do tippa zum starta", "Do kannsch du …" |
 | dort | döt | dött, dort | single t |
 | weg (gone, away) | furt | weg | "sind denn für alle furt"; draft weg → fixed. Verb compounds keep weg- ("wegklickt") |
-| vielleicht | villicht | vilicht, vielleicht | "Villicht morn." |
+| vielleicht | viellicht | villicht, vilicht, vielleicht | "Viellicht nächstes Joar."; draft Villicht → fixed (user 2026-12-18, applied everywhere) |
+| größtes (neuter, after din/min) | größtes | größts | "Din größtes Event"; draft größts → fixed (superlatives keep -es) |
+| willkommen | Willkommen | Willkomma | "Willkommen an Bord!"; draft Willkomma → fixed (older rodeo string "Willkomma in" not changed) |
 | mit vielen (dative plural) | mit vielna | mit viela, mit viele | draft "mit viela Features" → user 2026-11-18 "mit vielna Features"; nominative/accusative "viele" stays ("viele Features hond…", "Z viele Afroga") |
 | ein bisschen | a bitzle | a bitz, bissle, bisschen | |
 | etwas / etwas anderes | eapas / eapas andres | etwas | |
