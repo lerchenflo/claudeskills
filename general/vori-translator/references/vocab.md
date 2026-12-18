@@ -134,7 +134,7 @@ To add a word (learning loop): one row, the rejected draft form in **avoid**.
 | nichts | nix | | |
 | nicht mehr | nümma | ned meh, ned mehr | "Du bisch nümma in da Gruppe" |
 | kein / keine | kuan (masc. acc.) / kua | koa, koan | |
-| ein (number) | uan (masc) / ua (fem) | | "mindestens ua Zahl" |
+| ein (number) | uan (masc) / ua (fem, neuter) | oa | "mindestens ua Zahl", "Zwoa Schneagga, ua Blatt."; draft "oa Blatt" → fixed |
 | noch / noch keine | no / no kua | | |
 | nochmal / erneut / wieder | nomml | noml, nomol, nochmal | |
 | schon | scho | schon | |
