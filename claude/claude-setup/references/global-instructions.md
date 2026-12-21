@@ -23,7 +23,7 @@ After Merge or Override, show the user the resulting diff.
 - Never assume: unclear requirement that changes the result: interview user (AskUserQuestion) before acting. Bigger work: collect questions up front, ask together. Facts you can check (code, docs, tools): check, don't ask.
 - Planning: user wants to plan something, plan mode is on, or bigger work is about to start (new feature, refactor, migration, multi-file or client+server change): run the `planning` skill first (interview, code analysis with reuse/duplicate check, all decisions, `docs/<featuretitle>-plan.md`).
 - Start of request: write its steps to `todo.md` in session scratchpad (one line each), prompts arriving mid-run under "Next up", tick done items.
-- Progress (asked, every few steps of long work, and at every step stop for review): one line "Step NN% · overall NN% - X done, next Y" (current step and whole task). Numbers only go up.
+- Progress (asked, every few steps of long work, and at every step stop for review): one line "Step N / M · overall NN% - X done, next Y" (N = number of the current step, M = total step count of the whole task, so the user sees how many are left; overall % = whole task). N and % only go up; M changes only when steps are added or dropped, then say so.
 - "Next to-do": first ask which item (top open items) and whether to commit first, then interview about it. Skip if session already settled it.
 - Code changes in small steps: max 5 changed files per step, compile/check, then stop for user's diff review (user may edit); commit only on user's OK, then next step. Big multi-file changes in one go only on night shift or while user is away (user says so, or unattended run).
 
@@ -37,7 +37,7 @@ After Merge or Override, show the user the resulting diff.
   ~~~
   Built skill levels for hobbies (3 files).
   Compile OK. Next: favourite stars.
-  Step 60% · overall 30% - levels done, next stars
+  Step 3 / 7 · overall 30% - levels done, next stars
 
   Low priority:
   - Vori text missing (hobby_level_*)
