@@ -251,3 +251,21 @@ To add a word (learning loop): one row, the rejected draft form in **avoid**.
 | eintragen (du-imperative) | Träg … i | Trag | draft "Trag dine Hobbys … i" → fixed |
 | anhängen | ahänga | anhängen | draft "a einzelne Optiona hänga" → fixed "für einzelne Optiona ahänga" |
 | AI / KI (the assistant, generic) | Chatbot | AI-Chat, KI-Chat, KI | user 2026-12-12: "Chatbot" replaces "AI" ("Kuan Chatbot Chat"); product names stay (Meta AI, "My AI") |
+| bereit (ready) | parat | | "No ned parat", "3 vo 5 parat" (user 2026-12-23) |
+| umwerfen / umgeworfen | umwerfa / umgworfa | umkeit | draft umkeit → fixed; "Wer ean umwirft, isch schuld" |
+| hinauswerfen (from a game) | ussewerfa / ussegworfa | usseschmießa | draft usseschmießa → fixed |
+| zuschauen / Zuschauer / du schaust zu | zuaschoua / Zuaschouer / du schousch zua | zualuaga, zualuagt, zualuager | draft zualuaga → fixed |
+| aufgeben / aufgegeben | ufgea | ufgeba | same form for infinitive and participle: "Luca hot ufgea" |
+| raus (out of the game) | dussa | | "Du bisch dussa" |
+| später | später | spöter | draft spöter → fixed |
+| am nächsten (closest) | am nöchsta | | draft "am nächsta" → fixed; "nächste Runde" stays |
+| lädt … ein | ladet … i | | "Luca ladet di zu Jass i" |
+| zu zweit | z zwoat | | |
+| bieten / bietet an | büta / bütet a | | old *iu*: ü |
+| durchtrennen (a trail) | schnied … durch / durchgschnitta | | |
+| Geiß (Jass) | Goaß | | "Slalom ab Goaß" |
+| Weis / Weisen (Jass) | Wies / Wiesa | | |
+| Kreuzjass | Krüzjass | | |
+| Laub / Schellen (Jass suits) | Loub / Schealla | | Eichel and Herz stay |
+| Bauer (chess, farmer) | Bur | | compound "Burazug" was not understood: write it in words |
+| Einser … Sechser (dice) | Uanser, Zwoaer, Drüer, Vierer, Füfer, Sechser | Seggser | draft Seggser → fixed |
