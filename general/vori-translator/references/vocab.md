@@ -278,3 +278,7 @@ To add a word (learning loop): one row, the rejected draft form in **avoid**.
 | stechen (cards) | steacha | stecha, stechen | confirmed: "die meista Punkte steacha" |
 | gegenüber (at a table) | visavis | gegaüber | confirmed: "din Partner sitzt visavis" |
 | durchhalten | durchheba | durchhalta | confirmed: "Je länger du durchhebsch" |
+| Zusammenstoß | Zemmagstoßa | Zemmastoß | draft Zemmastoß → fixed |
+| Steuerung | Steuerung | Stüarung | draft Stüarung → fixed: stays Standard ("eure Steuerung spiegla") |
+| Schleifen (Tarock, give up) | Ufgea | Schleifa | draft Schleifa → fixed: the word everybody understands |
+| hergeben | heargia | hergea | confirmed: "musch du nia heargia" |
