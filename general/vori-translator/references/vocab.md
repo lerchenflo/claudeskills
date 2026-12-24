@@ -269,3 +269,12 @@ To add a word (learning loop): one row, the rejected draft form in **avoid**.
 | Laub / Schellen (Jass suits) | Loub / Schealla | | Eichel and Herz stay |
 | Bauer (chess, farmer) | Bur | | compound "Burazug" was not understood: write it in words |
 | Einser … Sechser (dice) | Uanser, Zwoaer, Drüer, Vierer, Füfer, Sechser | Seggser | draft Seggser → fixed |
+| nehmen / übernehmen / zurücknehmen (infinitive) | nehma / übernehma / zrucknehma | neah, überneah, zruckneah, übernehmen | draft überneah → fixed ("Bot übernehma"); the participle stays überno |
+| geboten | bota | botta, geboten | draft botta → fixed ("wie er bota hot") |
+| geschubst / geschupst | gschupft | gschubst, geschubst | draft gschubst → fixed ("sus wirsch gschupft") |
+| Schafweide | Schoffeald | Schofwoad, Schafweide | draft Schofwoad → fixed |
+| Käsekeller | Käskeallar | Käsekeller | confirmed by the user |
+| ansagen (cards) | asäga | asaga, ansagen | confirmed: "Willsch eapas asäga?" |
+| stechen (cards) | steacha | stecha, stechen | confirmed: "die meista Punkte steacha" |
+| gegenüber (at a table) | visavis | gegaüber | confirmed: "din Partner sitzt visavis" |
+| durchhalten | durchheba | durchhalta | confirmed: "Je länger du durchhebsch" |
