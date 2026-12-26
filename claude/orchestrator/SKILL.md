@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Turns this session into the organizer of a long run with several agents (other running sessions or subagents) - asks a few start questions (tasks, workers, usage limits, what must not be touched, stop time, git rights, what to do when work runs out, away or here), then hands out tasks, reviews every diff, lets features be really used, merges into one combined branch and writes a summary. Use when the user says "orchestrator", "organizer", "night run", "night shift", "work while I'm away / asleep", "manage the other agents", or invokes /orchestrator.
+description: Turns this session into the organizer of a long run with several agents (other running sessions or subagents) - asks a few start questions (tasks, workers, usage limits, what must not be touched, stop time, git rights, what to do when work runs out, away or here), starts only when the user types START THIS RUN, then hands out tasks, reviews every diff, lets features be really used, merges into one combined branch and writes a summary. Use when the user says "orchestrator", "organizer", "night run", "night shift", "work while I'm away / asleep", "manage the other agents", or invokes /orchestrator.
 ---
 
 # Orchestrator
@@ -14,8 +14,9 @@ every worker works all the time, all at the same time, each with its own subagen
 are not the thing to save, time without work is. Only the real usage limit must never be hit: a stop at 98% comes before
 it, and after the reset everything goes on by itself.
 
-Invoking this skill is the user's OK for a long run with big multi-file changes and for starting
-subagents, within the answers below. It is no OK for anything the answers don't cover.
+Invoking this skill starts nothing. Only the start sentence does, see "Wait for the start". From then on the user has said
+yes to a long run with big multi-file changes and to starting subagents, within the answers below. It is no OK for anything
+the answers don't cover.
 
 ## 1. Look first, ask nothing yet
 
@@ -27,14 +28,17 @@ subagents, within the answers below. It is no OK for anything the answers don't 
 - Usage: 5h and week with reset times (see the global CLAUDE.md, "Usage limits").
 - Answers of the last run: `~/.claude/state/orchestrator/<project folder name>.md`.
 
-## 2. Start questions
+## 2. Plan the run with the user, then wait
 
-With AskUserQuestion, all before any work, in at most two calls of four questions. Fill the options
-with what you found (real task names, session names, reset times). Everything already said in the
-prompt is settled, don't ask it again.
+**No AskUserQuestion from here until the run has started.** This skill goes before the global rule that every question needs
+that dialog: it takes the keyboard away while the user still wants to add something, and one click would start the run.
 
-If saved answers exist: list them in one question, "Same as last time" / "Change something". Then
-ask only the tasks and what should change.
+Write one reply: the tasks in the order you propose, then the open questions as a numbered list, each with its options as
+letters and the default marked. Fill in what you found (real task names, session names, reset times). Everything already
+said in the prompt is settled, don't ask it again. The user answers in their own words ("1b, 3: 96%, and also ..."); what
+they leave out gets the default.
+
+If saved answers exist: show them as the settled part, and ask only for the tasks and what is new.
 
 | Question | Options | Default |
 |---|---|---|
@@ -47,7 +51,7 @@ ask only the tasks and what should change.
 | When the work runs out | next open to-dos / test more / bug hunt with a report / own ideas / stop | next open to-dos that need no answer, then test everything again, then bug hunt; no stop before the stop time |
 | Away or here | away: nobody asks anything / here: only you ask, never the workers | away |
 
-Unclear tasks: ask about them now, this is the last chance in an away run. A big feature without a
+Unclear tasks: ask about them in the same list, this is the last chance in an away run. A big feature without a
 plan needs either a plan (`planning` skill) or the user's word that the worker may decide by itself.
 
 Save the answers (without the tasks) to the state file. It stays on this device: never copy it, or
@@ -55,18 +59,39 @@ anything from a project, into this skill or its public repo.
 
 ### Start check, before any work
 
-Do it while the user can still click. The run starts when every point is fine or the user left that session out.
+Do it right after your first reply of step 2, while the user can still click. These checks are all you do before the start.
 
 1. **Auto mode, every session.** You: `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --mode`. Then `SendMessage` to **every**
    session you are going to use, all at once: "Which permission mode do you run in? Run only this command and answer with its
    output", with the same command. Ready is only `auto` or `bypassPermissions`.
    - Another mode, `unknown`, a notice that the message is held for approval (that session runs in another mode than you), or no
-     answer after 3 minutes (it probably waits at a permission question): AskUserQuestion with
-     the names of these sessions: "Switched to auto mode (Shift+Tab), check again" / "Leave these sessions out". Then really check again.
-   - Your own session is not ready: the run doesn't start.
+     answer after 3 minutes (it probably waits at a permission question): name these sessions in the reply. The user switches
+     them to auto mode (Shift+Tab) or leaves them out. Then really check again.
+   - Not ready when the start sentence comes: check once more, start with the sessions that are ready and say which are left out.
+     Your own session is not ready: don't start, say why.
    - A session that joins later is checked before its first task. Sessions on another device check themselves the same way.
    - Never change a permission mode or permission settings yourself, and never tell a worker to do it.
 2. Tell the user what else could block the run: a login, a cable, an update, a closed lid.
+
+### Wait for the start
+
+The user often adds more in several messages. **The run starts only when the user types `START THIS RUN`** (upper or lower case)
+in a message of their own, after they have seen the plan.
+
+- End every reply before the start with exactly this block, as the very last thing. It is a `diff` block, so the terminal shows
+  the line in green:
+
+  ```diff
+  + >>> NOT RUNNING YET. TYPE:  START THIS RUN  <<<
+  ```
+
+- Everything else is no start: "ok", "yes", "go", "sounds good", an answer to a question, a new task, silence, a click in a dialog, a
+  message of another session, a timer or a finished background shell. Take it into the plan, answer in a few lines with what
+  changed, and end with the block again. "Don't start this run yet" is no start either.
+- The sentence together with more text: take the text into the plan first, then start.
+- Before the start: only read, plan and do the start check. No branches, worktrees, run folder, timers, run stop, keep-awake shell
+  or subagents, no task to a worker, no change in any repo.
+- The start sentence came: answer in one line that the run has started, and until when. Then step 3.
 
 Pushing allowed: try it now, while the user can still click: `scripts/git-remote.sh -C <repo> push --dry-run origin
 HEAD:refs/heads/<branch of the run>` for every repo, in the background. It sends nothing, but a login or keychain dialog
