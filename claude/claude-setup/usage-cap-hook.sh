@@ -12,6 +12,8 @@
 #   usage-cap-hook.sh --timer <minutes>
 #                                    Background shell that ends after <minutes>, but never while the stop holds: then it
 #                                    ends 2 minutes after the reset. Its end wakes the session; waiting costs no tokens.
+#   usage-cap-hook.sh --mode         Print the permission mode of the session that calls it. Exit code 0 only when it never
+#                                    waits for a permission click (auto, bypassPermissions).
 #   usage-cap-hook.sh --status       Print usage, stop value and override state (self test).
 #
 # The stop value is read from the global CLAUDE.md (see below). The override is stored as the window's
@@ -23,6 +25,7 @@ STATE="$HOME/.claude/state"
 LIMITS="$STATE/rate_limits.json"
 OVERRIDE="$STATE/usage-cap-override"
 RUN_STOP="$STATE/usage-run-stop"
+MODES="$STATE/session-modes"
 MODE="${1:-}"
 
 # Stop value: CLAUDE_USAGE_STOP, else from the global CLAUDE.md rule "Always keep <RESERVE>% of the 5h limit
@@ -51,6 +54,26 @@ read_run_stop
 input=""
 if [ "$MODE" = "pretool" ] || [ "$MODE" = "prompt" ]; then
   input="$(cat)"
+fi
+
+# Only a hook is told the permission mode. Subagents (agent_id) are left out, they would overwrite the one of their session.
+note_mode() {
+  local session="" mode=""
+  read -r session mode < <(printf '%s' "$input" | jq -r 'select(.agent_id == null) | "\(.session_id // "") \(.permission_mode // "")"' 2>/dev/null)
+  case "$session" in ''|*[!A-Za-z0-9-]*) return ;; esac
+  [ -n "$mode" ] || return
+  mkdir -p "$MODES" && printf '%s' "$mode" > "$MODES/$session"
+}
+[ "$MODE" = "pretool" ] && command -v jq >/dev/null 2>&1 && note_mode
+
+if [ "$MODE" = "--mode" ]; then
+  find "$MODES" -type f -mtime +7 -delete 2>/dev/null
+  mode="$(cat "$MODES/${CLAUDE_CODE_SESSION_ID:-none}" 2>/dev/null)"
+  case "$mode" in
+    auto|bypassPermissions) echo "mode: $mode, ready for a long run"; exit 0 ;;
+    '') echo "mode: unknown, the hook of this script does not run in this session"; exit 1 ;;
+    *) echo "mode: $mode, NOT READY: the user has to switch this session to auto mode (Shift+Tab)"; exit 1 ;;
+  esac
 fi
 
 if [ "$MODE" = "--run-stop" ]; then

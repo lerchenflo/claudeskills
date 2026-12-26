@@ -53,8 +53,20 @@ plan needs either a plan (`planning` skill) or the user's word that the worker m
 Save the answers (without the tasks) to the state file. It stays on this device: never copy it, or
 anything from a project, into this skill or its public repo.
 
-Before an away user leaves, tell them what could block the run: a session that is not in auto mode
-and would wait for a permission, a login, a cable, an update. Never change permission settings yourself.
+### Start check, before any work
+
+Do it while the user can still click. The run starts when every point is fine or the user left that session out.
+
+1. **Auto mode, every session.** You: `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --mode`. Then `SendMessage` to **every**
+   session you are going to use, all at once: "Which permission mode do you run in? Run only this command and answer with its
+   output", with the same command. Ready is only `auto` or `bypassPermissions`.
+   - Another mode, `unknown`, a notice that the message is held for approval (that session runs in another mode than you), or no
+     answer after 3 minutes (it probably waits at a permission question): AskUserQuestion with
+     the names of these sessions: "Switched to auto mode (Shift+Tab), check again" / "Leave these sessions out". Then really check again.
+   - Your own session is not ready: the run doesn't start.
+   - A session that joins later is checked before its first task. Sessions on another device check themselves the same way.
+   - Never change a permission mode or permission settings yourself, and never tell a worker to do it.
+2. Tell the user what else could block the run: a login, a cable, an update, a closed lid.
 
 Pushing allowed: try it now, while the user can still click: `scripts/git-remote.sh -C <repo> push --dry-run origin
 HEAD:refs/heads/<branch of the run>` for every repo, in the background. It sends nothing, but a login or keychain dialog
