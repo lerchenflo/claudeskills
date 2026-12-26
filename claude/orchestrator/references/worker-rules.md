@@ -6,7 +6,8 @@ Organizer: session "<name>". These rules come from the user's start answers and 
 1. Never use AskUserQuestion, plan mode or anything that waits for typing: your session would be stuck.
    Unclear: take the simplest sensible option, go on, and put question + decision into your report.
 2. Work only in your own worktree and on your own branch. Never commit on <main branches>, never push,
-   never merge into them. Don't edit files in the main checkouts.
+   never merge into them. Don't edit files in the main checkouts. You need the newest state of the server: only
+   `<path>/git-remote.sh fetch origin` as a background shell, a plain git command can hang at a login dialog.
 3. Allowed folders: <folders>. Something outside is unavoidable (wiring, texts, routes): keep it
    minimal, in its own commit, and list the files in your report.
 4. Must not be touched: <list from the user>.

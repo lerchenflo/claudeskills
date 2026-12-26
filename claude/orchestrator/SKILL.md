@@ -50,6 +50,10 @@ anything from a project, into this skill or its public repo.
 Before an away user leaves, tell them what could block the run: a session that is not in auto mode
 and would wait for a permission, a login, a cable, an update. Never change permission settings yourself.
 
+Pushing allowed: try it now, while the user can still click: `scripts/git-remote.sh -C <repo> push --dry-run origin
+HEAD:refs/heads/<branch of the run>` for every repo, in the background. It sends nothing, but a login or keychain dialog
+shows up here instead of in the night (macOS: "Always Allow"). It fails: tell the user, they sign in themselves.
+
 ## 3. Prepare
 
 1. Run folder `.scratch/run-<date>/` in the main checkout. If git doesn't ignore it, add it to
@@ -94,6 +98,21 @@ the stop, go on after the reset.
 - Heavy jobs (builds, test suites, containers) of all workers go through `scripts/queue.sh <lane>
   <command>`: one at a time per lane, for example `app`, `server`, `docker`.
 
+### Git with the server never blocks the run
+
+A push can open a login or keychain dialog. Only the user can click it, and a session that waits for it is stuck.
+
+- Everything that talks to the server (push, fetch, pull, ls-remote) runs through `scripts/git-remote.sh [--limit <seconds>]
+  <git arguments>` **as a background shell**, never in the foreground. Not in a subagent: it would hang at the same dialog.
+  Go on working, the result comes by itself. Large push: a higher limit than the usual 120 s.
+- Instead of `pull`: `fetch` this way, then merge locally.
+- Only you push, one push per repo at a time. Workers never do.
+- Pushed is only what ended with exit code 0. Code 124: stopped at the limit, probably a dialog. Note it in `todo.md`, go on,
+  try once more at the next finished feature and at the end. Still not: the commits stay local, the summary names the
+  branch and the exact push command for the user.
+- "Rejected" is no dialog: somebody else pushed. Fetch, merge, check, push again, never with force.
+- Never get around a dialog: no clicking it, no tokens in the address, no change of the login settings.
+
 ## 5. Loop until everything is done
 
 1. A report arrives: tick `todo.md`, log it, answer open questions at once.
@@ -131,7 +150,7 @@ a merge into a branch they work on, when they ask what somebody changed, and alw
 
 - One local HTML file: list of files at the side, code first, then scripts, docs, tests, data; light and dark.
   It shows what `<head>` did since its last common version with `<base>`. `WORKTREE` as head: uncommitted changes
-  (new files only after `git add -N`). `git fetch` before, else it shows an old state.
+  (new files only after `git add -N`). Fetch before (`git-remote.sh`), else it shows an old state.
 - One page per repo. Into the run folder or an ignored folder like `build/`, never into a commit, and never
   uploaded anywhere: it holds the source code.
 - Leave out what the user doesn't want to read (`--exclude`), and say in the reply what was left out.
@@ -148,7 +167,8 @@ From 30 minutes before the stop time no new features.
 1. Every worker commits what compiles and sends a last report. Half finished work stays on its own
    branch, not in the combined one, and is named in the summary.
 2. Combined branch: full build of all targets, tests, one last use.
-3. Git only as far as the user allowed. Never force-push. Release tags never.
+3. Git only as far as the user allowed, pushes in the background (step 4). Never force-push. Release tags never.
+   Say per repo whether the push really went through.
 4. Project files: finished items out of the to-do list, new findings in, changelog as the project wants it.
 5. Clean up only what this run created: the keep-awake shell, containers, emulators, worktrees, timers, test pictures, and
    feature branches that are fully in the combined branch. Look before you delete.
