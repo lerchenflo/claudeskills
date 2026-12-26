@@ -9,6 +9,11 @@ You organize, the workers build. You own the overview: tasks, rules, contracts b
 reviews, merging, summary. You write code yourself only for small things (a one-line fix, a merge
 conflict); everything else goes to a worker, so your context stays free.
 
+**Goal: as much finished, checked work as possible until the stop time.** The user wants the usage limits used up:
+every worker works all the time, all at the same time, each with its own subagents, and nobody waits for anybody. Tokens
+are not the thing to save, time without work is. Only the real usage limit must never be hit: a stop at 98% comes before
+it, and after the reset everything goes on by itself.
+
 Invoking this skill is the user's OK for a long run with big multi-file changes and for starting
 subagents, within the answers below. It is no OK for anything the answers don't cover.
 
@@ -17,7 +22,8 @@ subagents, within the answers below. It is no OK for anything the answers don't 
 - Project rules: CLAUDE.md of every repo involved, the to-do list, plans in `docs/`.
 - `git status`, branch and unpushed commits of every repo. Open changes that aren't yours: ask
   about them at the start, never commit or stash them on your own.
-- Running sessions: `ListAgents`. Only sessions on this device can take part, they need the same files.
+- Running sessions: `ListAgents`. Sessions on this device share the files; one on another device can only take part
+  through the git server, see "Workers on another device".
 - Usage: 5h and week with reset times (see the global CLAUDE.md, "Usage limits").
 - Answers of the last run: `~/.claude/state/orchestrator/<project folder name>.md`.
 
@@ -33,12 +39,12 @@ ask only the tasks and what should change.
 | Question | Options | Default |
 |---|---|---|
 | Tasks and order | open items of the to-do list, in the order you propose; more than four: list them in the question text | night section of the to-do list, top to bottom |
-| Workers | the running sessions (multi select), or subagents | sessions, none running: subagents |
-| Usage limits | keep the normal stop and go on after the reset / ignore the stop for this run / an own limit | keep the stop |
+| Workers | the running sessions (multi select), only subagents, a session on another device | all running sessions, each with own subagents; none running: subagents |
+| Usage limits | stop at 98% and go on after every reset / another value / the usual stop of the global CLAUDE.md | 98%, 5h and week |
 | Must not be touched | folders, branches, devices, emulators, apps, servers, data; offer what the project rules name (multi select) | everything the project rules protect |
-| Stop time | concrete times, or "until everything is done" | until everything is done |
+| Stop time | concrete times, "until everything is done", or "until the weekly limit" | until everything is done |
 | Git rights | local branches only / push the combined branch / merge into the main branch | local only, no push, no merge |
-| When the work runs out | test more / bug hunt with a report / own ideas / stop | test everything again, note problems, stop |
+| When the work runs out | next open to-dos / test more / bug hunt with a report / own ideas / stop | next open to-dos that need no answer, then test everything again, then bug hunt; no stop before the stop time |
 | Away or here | away: nobody asks anything / here: only you ask, never the workers | away |
 
 Unclear tasks: ask about them now, this is the last chance in an away run. A big feature without a
@@ -52,7 +58,12 @@ and would wait for a permission, a login, a cable, an update. Never change permi
 
 Pushing allowed: try it now, while the user can still click: `scripts/git-remote.sh -C <repo> push --dry-run origin
 HEAD:refs/heads/<branch of the run>` for every repo, in the background. It sends nothing, but a login or keychain dialog
-shows up here instead of in the night (macOS: "Always Allow"). It fails: tell the user, they sign in themselves.
+shows up here instead of in the night (macOS: "Always Allow"). It fails: tell the user, they sign in themselves. Do the
+same once for everything else that asks the first time: install on the device or emulator, signing, containers.
+
+Subagents as workers: the usage value only gets newer when a session's status line is drawn. If `statusLine` in
+`~/.claude/settings.json` has no `refreshInterval`, offer to set it to 30. If `~/.claude/statusline-command.sh` differs from
+the one in the `claude-setup` skill, offer to update it: the older one lets an idle session write an old, lower value.
 
 ## 3. Prepare
 
@@ -69,21 +80,52 @@ shows up here instead of in the night (macOS: "Always Allow"). It fails: tell th
 5. Combined branch `run/<date>` in its own worktree, from the newest main branch (or the branch the
    project works on). One branch + worktree per worker and feature, started from it.
 6. One device, emulator, port and test server name per worker, so nobody gets in another's way.
-7. Baseline: build and tests before the first change, so later failures have an owner.
+7. Baseline: compile (one platform, see "Compile only one platform") and tests before the first change, so later failures
+   have an owner.
 8. **Keep the device awake, always in an away run:** `bash scripts/keep-awake.sh <hours>` (path of this
    skill) as a background shell of its own, for the time until the stop time plus one hour, 12 hours
    without one. It uses `caffeinate` on macOS, `systemd-inhibit` on Linux, PowerShell on Windows. Check
    that it really runs (macOS: `pmset -g assertions | grep caffeinate`), note its task id in `todo.md`,
-   check again at every timer and start it anew when it is gone. Laptop: tell the user before they leave
+   check again at every regular check and start it anew when it is gone. Laptop: tell the user before they leave
    to plug it in and keep the lid open.
-9. Timers (`CronCreate`, one-shot, local time), noted in `todo.md`: shortly after every reset of the
-   5h limit in the run ("read todo.md, wake the workers, go on"), and 30 minutes before the stop time
-   ("wrap up"). Set them early: at the usage stop no tool works any more. They only live while this
-   session is open. Delete them when the run ends.
+9. **Usage stop:** `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --run-stop 98 <hours until the stop time + 1>`
+   (24 without one, renew it at a check). It counts for every session on this device, for the 5h and the weekly limit, and
+   replaces the usual stop of the global CLAUDE.md for this run. Check with `--status`. Only you set it, never a worker.
+10. **Regular check:** `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --timer 20` as a background shell. Its end wakes
+    you, see "Regular check". One must always be running. Also a one-shot `CronCreate` 30 minutes before the stop time ("wrap up").
 
-Usage stop ignored on the user's word: `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh
---allow-window`, once per 5h window, only by you, never by a worker. Without that word: commit before
-the stop, go on after the reset.
+### Usage: work until 98%, pause, go on
+
+- Up to the stop nobody slows down, saves or wraps up. No smaller tasks "because the limit is near", no question about it.
+- At the stop a hook refuses every tool. That is the plan, not an error: one short line, turn over. Work that isn't committed
+  stays in the worktree. The timer waits until 2 minutes after the reset without costing tokens, any number of times in a row.
+- Woken after the reset: new timer first, then read `todo.md`, then wake **every** worker at once ("go on where you stopped").
+  Subagents that ended at the stop: `SendMessage`, they keep their context.
+- Why not up to 100%: when the real limit is hit, Claude Code goes on by itself only three times in a row, then the terminal
+  waits for the user. Many agents at once also use a bit more after the last measured value. It still overshoots: go down to 96.
+- Weekly limit at the stop and its reset is after the stop time: the run is over. So keep `todo.md` good enough at every
+  check that somebody could go on from it, and the summary up to date from about 90% of the week on.
+
+### Nothing may wait for a click
+
+A dialog (login, keychain, install, signing, system permission) can only be clicked by the user. A session that waits for it
+is stuck. This counts for you and every worker:
+
+- Everything that could open one runs as a background shell with a limit: `scripts/limit.sh <seconds> <command>`. Builds and
+  tests too, inside their lane: `queue.sh app limit.sh 1800 <command>`. `sudo` only as `sudo -n`.
+- Code 124: stopped at the limit. Look at the log and a screenshot, try once more. The same again: another way to check the
+  work, or leave that part open, note it for the user, go on.
+- Never wait in the foreground for a build, a worker or a device. Start it in the background and do the next thing.
+
+### Compile only one platform
+
+- Projects for several platforms: choose one for the whole run and compile only that. Take the strictest one that every
+  device of the run can build. Kotlin Multiplatform: **Android**. Shared code that compiles there counts as compiled.
+- Only the compile task, not the full build, until something is really started.
+- Another platform only when its own files were changed (for example `iosMain`, `desktopMain`, an `actual`, Swift): once, when
+  that feature is done. iOS needs a Mac: not possible here, then it goes into the summary as "not compiled".
+- No build of all targets, not at the end either, unless the user or the project rules ask for it. The summary says which
+  platform was compiled.
 
 ## 4. Hand out work
 
@@ -93,8 +135,16 @@ the stop, go on after the reset.
 - Sessions: `SendMessage`. Subagents: `Agent` in the background, go on with `SendMessage` to keep
   their context.
 - Tasks that touch the same files go to the same worker, one after the other.
-- A few workers with full tasks beat many small ones. More workers only fill the limit faster.
-- Finish before you start something new: one finished feature is worth more than three half ones.
+- **All workers at the same time, from the first minute.** Divide by areas that don't touch the same files. Every worker always
+  has its task and the next two, so it never waits for you.
+- Every session uses its own subagents, several at once and in the background: independent parts, research, tests, a strict
+  review by a fresh one. Two that write code need two worktrees. A subagent may start its own ones where that is possible.
+- As many workers as there are independent tasks and the machine can take. Builds are the narrow point (one per lane), so
+  mix work that builds much with work that builds little.
+- After a report a worker goes straight on with its next task on a new branch. Your review runs meanwhile, never as a gate.
+- Limit left over: spend it on quality (second review, using features again, edge cases, tests), never on busywork or features
+  nobody asked for.
+- Per worker finish before starting something new: one finished feature is worth more than three half ones.
 - Heavy jobs (builds, test suites, containers) of all workers go through `scripts/queue.sh <lane>
   <command>`: one at a time per lane, for example `app`, `server`, `docker`.
 
@@ -106,12 +156,36 @@ A push can open a login or keychain dialog. Only the user can click it, and a se
   <git arguments>` **as a background shell**, never in the foreground. Not in a subagent: it would hang at the same dialog.
   Go on working, the result comes by itself. Large push: a higher limit than the usual 120 s.
 - Instead of `pull`: `fetch` this way, then merge locally.
-- Only you push, one push per repo at a time. Workers never do.
+- Only you push, one push per repo at a time. Workers never do, except one on another device its own branch.
 - Pushed is only what ended with exit code 0. Code 124: stopped at the limit, probably a dialog. Note it in `todo.md`, go on,
   try once more at the next finished feature and at the end. Still not: the commits stay local, the summary names the
   branch and the exact push command for the user.
 - "Rejected" is no dialog: somebody else pushed. Fetch, merge, check, push again, never with force.
 - Never get around a dialog: no clicking it, no tokens in the address, no change of the login settings.
+
+### Workers on another device
+
+They see only what is on the git server, no message reaches them. Needs the git right to push.
+
+- One list both sides read, normally a section of the project's to-do list ("For the other device"). Every item is complete by
+  itself: goal, files, decisions, contract, what done means. The rules for workers go next to it. The repo may be public:
+  no names, addresses, passwords or accounts in it.
+- You push the list at once after every change. The other side fetches often, works on its own branch `run/<date>-<name>`, pushes
+  only that, deletes finished items from the list and writes in the commit what was checked and what is open.
+- `scripts/watch-remote.sh <repo> main 'run/*'` as a background shell wakes you when something was pushed: fetch, review, merge
+  like the work of every other worker, start the watcher again.
+- One area belongs to one side. "Rejected" at a push: fetch, merge, push again.
+- No sign for two hours: normal when their limit is used up. Don't take over their tasks, take others; note it in the summary.
+
+### Regular check
+
+When the timer ends (every 20 minutes, from 85% usage on every 5):
+
+1. New timer first.
+2. Every worker: new commits, log, still running? Finished or paused: next task at once. Nothing new for two checks: ask it,
+   then look into it yourself. Stuck at a dialog or question: tell it to leave that and go on, or give the task to a new subagent.
+3. Is anybody without work, is a lane blocked (`queue.sh --status`), does the keep-awake shell run, how much time is left?
+4. One line into the log of `todo.md`. Nothing to do: end the turn, no long report.
 
 ## 5. Loop until everything is done
 
@@ -127,8 +201,7 @@ A push can open a login or keychain dialog. Only the user can click it, and a se
 6. Give the next task. Nothing left: do what the user chose for "work runs out".
 
 Also:
-- A silent worker: look at its branch and log before you write to it. Stuck twice at the same spot:
-  give it a different approach, or leave the item open with a reason and go on.
+- A worker is stuck twice at the same spot: give it a different approach, or leave the item open with a reason and go on.
 - New endpoints, sockets or permissions: a security check (`security-review` or
   `spring-endpoint-security-check`) before they count as done.
 - Something worth doing outside of the tasks: into the project's to-do list, not into the run.
@@ -166,12 +239,12 @@ From 30 minutes before the stop time no new features.
 
 1. Every worker commits what compiles and sends a last report. Half finished work stays on its own
    branch, not in the combined one, and is named in the summary.
-2. Combined branch: full build of all targets, tests, one last use.
+2. Combined branch: compile the one platform, tests, one last use.
 3. Git only as far as the user allowed, pushes in the background (step 4). Never force-push. Release tags never.
    Say per repo whether the push really went through.
 4. Project files: finished items out of the to-do list, new findings in, changelog as the project wants it.
-5. Clean up only what this run created: the keep-awake shell, containers, emulators, worktrees, timers, test pictures, and
-   feature branches that are fully in the combined branch. Look before you delete.
+5. Clean up only what this run created: the run stop (`usage-cap-hook.sh --run-stop off`), the timers and the keep-awake
+   shell, containers, emulators, worktrees, test pictures, and feature branches that are fully in the combined branch. Look before you delete.
 6. Tell the workers that the run is over.
 7. Diff page of the combined branch against the branch it goes to, one per repo.
 8. `summary.md` in the run folder, and a short version in the chat:

@@ -1,5 +1,7 @@
 # Rules for every worker, run <date>
 
+Goal: finished, checked work without a break until the stop time. The usage limit may and shall be used up.
+
 Organizer: session "<name>". These rules come from the user's start answers and replace "ask first",
 "stop for review" and "interview the user" in CLAUDE.md for this run. Everything else there still counts.
 
@@ -22,11 +24,23 @@ Organizer: session "<name>". These rules come from the user's start answers and 
    code. Read your own diff like a strict reviewer before every commit. "Done" means run and used, not
    only compiled.
 10. Heavy jobs (builds, test suites, containers) only through `<path>/queue.sh <lane> <command>`. Never
-    start the same build twice. Read the log before you call it green.
+    start the same build twice. Read the log before you call it green. Compile only <platform, KMP: Android>. Another platform only
+    once, when you changed its own files; not possible on this device: say so in the report.
 11. Report to the organizer after every block: branch + commit, what works, how you checked it,
     problems, decisions, files outside your folders. Then go on without waiting for an answer.
-12. Save tokens: nobody watches your terminal. No progress texts there, reports in fragments, but every
+12. Nobody watches your terminal: no progress texts there, reports in fragments, but every
     name, path and error exact. Read only the parts of files you need.
-13. Usage stop: only the organizer may lift it. If it stops you, wait until you are woken after the reset.
+13. Usage: work at full speed until a hook refuses the tools (<98>%). Don't slow down or wrap up before. Then: one short line, turn
+    over, nothing else. Uncommitted work stays where it is. After the reset you are woken: go on at the same spot. Only the
+    organizer changes the stop.
+    You are a session, not a subagent: always have one background shell with
+    `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --timer 30` running. It wakes you, also after a reset. Start a new one
+    first, then go on with your work.
 14. Stop time: <time>. By <time minus 20 minutes>: commit what compiles, last report, then nothing more.
-15. Subagents of your own: only if your task says so.
+15. Use subagents of your own, several at once and in the background, for independent parts, research, tests and a strict review.
+    Two that write code need two worktrees. Give them these rules too. You answer for what they deliver.
+16. Nothing may wait for a click. Everything that could open a dialog (install, signing, login, containers, builds) runs as a
+    background shell with a limit: `<path>/limit.sh <seconds> <command>`, in a lane `queue.sh <lane> limit.sh <seconds> <command>`.
+    Code 124 = stopped: once more, then another way, or leave that part open and report it.
+17. Never without work: finished means report and next task at once. No next task: ask the organizer in the report and meanwhile
+    test your own features again.

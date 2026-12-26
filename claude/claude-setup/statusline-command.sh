@@ -14,7 +14,18 @@ five_hour_pct=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage //
 five_hour_reset=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
 seven_day_pct=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
 seven_day_reset=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty')
-echo "$input" | jq -c '{rate_limits, written_at: now}' > "$HOME/.claude/state/rate_limits.json" 2>/dev/null
+
+# All sessions share this file, and an idle one only knows an old value: inside one window the higher value stays.
+limits_file="$HOME/.claude/state/rate_limits.json"
+limits_before=$(jq -c '.rate_limits // {}' "$limits_file" 2>/dev/null)
+[ -n "$limits_before" ] || limits_before='{}'
+echo "$input" | jq -c --argjson before "$limits_before" '
+  def newest($old): if . == null then $old
+    elif $old == null or ($old.resets_at // 0) + 60 < (.resets_at // 0) then .
+    elif ($old.resets_at // 0) > (.resets_at // 0) + 60 or ($old.used_percentage // 0) > (.used_percentage // 0) then $old
+    else . end;
+  {rate_limits: ((.rate_limits // {}) | .five_hour |= newest($before.five_hour) | .seven_day |= newest($before.seven_day)), written_at: now}
+' > "$limits_file.$$" 2>/dev/null && mv -f "$limits_file.$$" "$limits_file" || rm -f "$limits_file.$$"
 
 format_tokens() {
   local n="$1"

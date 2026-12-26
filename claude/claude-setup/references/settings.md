@@ -63,5 +63,7 @@ The 5h stop from step 1 is enforced by a hook, not only by text: sessions drift 
 }
 ```
 
+Long runs (`orchestrator` skill): `--run-stop <percent> <hours>` sets another stop value for every session on this device, for the 5h and the weekly limit, and ends by itself; `--run-stop off` ends it at once. `--timer <minutes>` as a background shell wakes the session, and waits for the reset while the stop holds. Reason: when the real limit is hit, Claude Code goes on by itself only three times in a row, then the terminal waits for the user (user, 2026-12-26).
+
 What `usage-cap-hook.sh` does: reads `~/.claude/state/rate_limits.json` (written by the status line, step 2). The stop value comes from the global CLAUDE.md rule "Always keep <RESERVE>% of the 5h limit free" (stop = 100 - reserve; the "Never stop on your own" variant turns the hook off; `CLAUDE_USAGE_STOP` overrides). At or above the stop it denies every tool call with a message to stop cleanly and report, and warns on every prompt. A prompt that says "ignore the limit" (or cap / stop / 90%) lifts the stop for the current 5h window; after a yes in AskUserQuestion Claude runs `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --allow-window` (the only command the hook lets through). The lift is stored as the window's `resets_at` in `~/.claude/state/usage-cap-override` and ends with the window. Limit: the status line refreshes only after a reply ends, so inside one long turn the value lags. Needs `jq` and `awk`.
 
