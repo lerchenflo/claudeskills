@@ -99,6 +99,7 @@ the stop, go on after the reset.
 1. A report arrives: tick `todo.md`, log it, answer open questions at once.
 2. **Review:** read the whole diff yourself. Right layer, small functions, reuse instead of copies,
    edge cases, contract kept, nothing outside the allowed folders. A worker's "done" is a claim, not a proof.
+   Whoever reviews gets a page to read, not a wall of terminal text: `scripts/diff-page.py`, see "Diff page".
 3. **Really use it:** the feature runs on an emulator, a desktop app or a local test server, with
    several clients if it has several users. Visible things: look at screenshots, light and dark.
 4. Findings go back to the worker as a list. Fixed: review and use again.
@@ -121,6 +122,25 @@ Also:
 - Here: collect questions of the workers and ask them together.
 - The user writes in the middle of the run: that wins. Put it into `todo.md`, tell the workers concerned.
 
+### Diff page
+
+The user decides on what they can see, so every point where they decide about code gets a diff page: before
+a merge into a branch they work on, when they ask what somebody changed, and always at the end of the run.
+
+`python3 scripts/diff-page.py <repo> <base> <head> <out.html> [--exclude PATH ...] [--only PATH ...] [--title TEXT] [--note FILE] [--open]`
+
+- One local HTML file: list of files at the side, code first, then scripts, docs, tests, data; light and dark.
+  It shows what `<head>` did since its last common version with `<base>`. `WORKTREE` as head: uncommitted changes
+  (new files only after `git add -N`). `git fetch` before, else it shows an old state.
+- One page per repo. Into the run folder or an ignored folder like `build/`, never into a commit, and never
+  uploaded anywhere: it holds the source code.
+- Leave out what the user doesn't want to read (`--exclude`), and say in the reply what was left out.
+- `--open` only when the user is here. Away: the absolute path goes into the summary.
+- Read the diff yourself first. With the page belong 3 to 6 lines in the chat (or as `--note` on top of it): what
+  changed in the code, what is risky (permissions, private data, stored data, protocol), what was not tested.
+- Say whether it merges without conflicts (`git merge-tree --write-tree <base> <head>`), and that this says nothing
+  about whether it compiles. Merge only after the user's yes, or when the git rights of the run allow it.
+
 ## 6. Wrap up
 
 From 30 minutes before the stop time no new features.
@@ -133,7 +153,9 @@ From 30 minutes before the stop time no new features.
 5. Clean up only what this run created: the keep-awake shell, containers, emulators, worktrees, timers, test pictures, and
    feature branches that are fully in the combined branch. Look before you delete.
 6. Tell the workers that the run is over.
-7. `summary.md` in the run folder, and a short version in the chat:
+7. Diff page of the combined branch against the branch it goes to, one per repo.
+8. `summary.md` in the run folder, and a short version in the chat:
+   - the path of every diff page
    - what to build and test: branch + how, in what order to release if it matters
    - per task: done / partly / not, and how it was checked
    - decisions made for the user, questions still open
