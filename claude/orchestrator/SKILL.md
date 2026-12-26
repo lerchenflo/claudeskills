@@ -72,6 +72,13 @@ Do it right after your first reply of step 2, while the user can still click. Th
    - A session that joins later is checked before its first task. Sessions on another device check themselves the same way.
    - Never change a permission mode or permission settings yourself, and never tell a worker to do it.
 2. Tell the user what else could block the run: a login, a cable, an update, a closed lid.
+3. **Pushing allowed:** try it now: `scripts/git-remote.sh -C <repo> push --dry-run origin HEAD:refs/heads/<branch of the run>` for
+   every repo, in the background. It sends nothing, but a login or keychain dialog shows up now instead of in the night (macOS:
+   "Always Allow"). It fails: tell the user, they sign in themselves. The same once for everything else that asks the first time:
+   install on the device or emulator, signing, containers.
+4. **Subagents as workers:** the usage value only gets newer when a session's status line is drawn. If `statusLine` in
+   `~/.claude/settings.json` has no `refreshInterval`, offer to set it to 30. If `~/.claude/statusline-command.sh` differs from the
+   one in the `claude-setup` skill, offer to update it: the older one lets an idle session write an old, lower value.
 
 ### Wait for the start
 
@@ -92,15 +99,6 @@ in a message of their own, after they have seen the plan.
 - Before the start: only read, plan and do the start check. No branches, worktrees, run folder, timers, run stop, keep-awake shell
   or subagents, no task to a worker, no change in any repo.
 - The start sentence came: answer in one line that the run has started, and until when. Then step 3.
-
-Pushing allowed: try it now, while the user can still click: `scripts/git-remote.sh -C <repo> push --dry-run origin
-HEAD:refs/heads/<branch of the run>` for every repo, in the background. It sends nothing, but a login or keychain dialog
-shows up here instead of in the night (macOS: "Always Allow"). It fails: tell the user, they sign in themselves. Do the
-same once for everything else that asks the first time: install on the device or emulator, signing, containers.
-
-Subagents as workers: the usage value only gets newer when a session's status line is drawn. If `statusLine` in
-`~/.claude/settings.json` has no `refreshInterval`, offer to set it to 30. If `~/.claude/statusline-command.sh` differs from
-the one in the `claude-setup` skill, offer to update it: the older one lets an idle session write an old, lower value.
 
 ## 3. Prepare
 
