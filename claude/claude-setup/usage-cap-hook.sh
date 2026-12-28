@@ -10,9 +10,10 @@
 #                                    Another stop value for a long run (orchestrator), for every session on this device.
 #                                    Counts for the weekly limit too, and ends by itself after <hours>.
 #   usage-cap-hook.sh --week-stop <percent> | off
-#                                    Own stop value for the running weekly limit, for every session on this device. It ends by
-#                                    itself one day before the weekly reset, so the rest can be used up, and is not set again.
-#                                    "ignore the limit" and --allow-window don't lift it, only "--week-stop off" on the user's word.
+#                                    The weekly limit has its own stop (WEEK_STOP_USUAL), on its own every week on every device.
+#                                    It ends one day before the weekly reset, so the rest can be used up. This sets another value
+#                                    or none for the running week only, for every session on this device. "ignore the limit" and
+#                                    --allow-window don't lift it, only "--week-stop off" on the user's word.
 #   usage-cap-hook.sh --timer <minutes>
 #                                    Background shell that ends after <minutes>, but never while the stop holds: then it
 #                                    ends 2 minutes after the reset. Its end wakes the session; waiting costs no tokens.
@@ -30,6 +31,7 @@ LIMITS="$STATE/rate_limits.json"
 OVERRIDE="$STATE/usage-cap-override"
 RUN_STOP="$STATE/usage-run-stop"
 WEEK_STOP_FILE="$STATE/usage-week-stop"
+WEEK_STOP_USUAL=95
 MODES="$STATE/session-modes"
 MODE="${1:-}"
 
@@ -56,9 +58,19 @@ read_run_stop() {
 USUAL_STOP="$STOP"
 read_run_stop
 
-# "<percent> <ends at>"
-WEEK_STOP="" WEEK_STOP_ENDS=""
-[ -f "$WEEK_STOP_FILE" ] && read -r WEEK_STOP WEEK_STOP_ENDS < "$WEEK_STOP_FILE"
+# The file holds another value for one week: "<percent | off> <ends at>". "Never stop on your own" has no usual weekly stop.
+read_week_stop() {
+  local percent="" ends=""
+  [ -f "$WEEK_STOP_FILE" ] && read -r percent ends < "$WEEK_STOP_FILE"
+  if [ -n "$ends" ] && [ "$ends" -gt "$now" ] 2>/dev/null; then
+    WEEK_STOP="$percent" WEEK_STOP_ENDS="$ends"
+    [ "$percent" = off ] && WEEK_STOP=""
+  elif [ -n "$week_resets" ] && [ "$USUAL_STOP" -le 100 ]; then
+    WEEK_STOP="$WEEK_STOP_USUAL" WEEK_STOP_ENDS=$(( ${week_resets%.*} - 86400 ))
+  else
+    WEEK_STOP="" WEEK_STOP_ENDS=""
+  fi
+}
 
 input=""
 if [ "$MODE" = "pretool" ] || [ "$MODE" = "prompt" ]; then
@@ -100,13 +112,16 @@ fi
 day_time() { date -r "$1" '+%a %d.%m. %H:%M' 2>/dev/null || date -d "@$1" '+%a %d.%m. %H:%M'; }
 
 if [ "$MODE" = "--week-stop" ]; then
-  if [ "${2:-}" = off ]; then rm -f "$WEEK_STOP_FILE"; echo "weekly stop off"; exit 0; fi
-  case "${2:-}" in ''|*[!0-9]*) echo "usage: usage-cap-hook.sh --week-stop <percent> | off" >&2; exit 2 ;; esac
-  if [ "$2" -lt 1 ] || [ "$2" -gt 99 ]; then echo "percent has to be 1 to 99" >&2; exit 2; fi
+  if [ "${2:-}" != off ]; then
+    case "${2:-}" in ''|*[!0-9]*) echo "usage: usage-cap-hook.sh --week-stop <percent> | off" >&2; exit 2 ;; esac
+    if [ "$2" -lt 1 ] || [ "$2" -gt 99 ]; then echo "percent has to be 1 to 99" >&2; exit 2; fi
+  fi
   week_resets="$(jq -r '.rate_limits.seven_day.resets_at // empty' "$LIMITS" 2>/dev/null)"
+  week_resets="${week_resets%.*}"
   ends=$(( ${week_resets:-0} - 86400 ))
-  if [ "$ends" -le "$(date +%s)" ]; then echo "no weekly stop set: the weekly reset is unknown or less than a day away" >&2; exit 1; fi
+  if [ "$ends" -le "$(date +%s)" ]; then echo "nothing changed: the weekly reset is unknown, or less than a day away and the weekly stop is over" >&2; exit 1; fi
   echo "$2 $ends" > "$WEEK_STOP_FILE"
+  if [ "$2" = off ]; then echo "weekly stop off for this week, next week it is ${WEEK_STOP_USUAL}% again"; exit 0; fi
   echo "weekly stop ${2}% until $(day_time "$ends"), for every session on this device"
   exit 0
 fi
@@ -120,6 +135,7 @@ read_limits() {
   week_used="$(jq -r '.rate_limits.seven_day.used_percentage // empty' "$LIMITS" 2>/dev/null)"
   week_resets="$(jq -r '.rate_limits.seven_day.resets_at // empty' "$LIMITS" 2>/dev/null)"
   now="$(date +%s)"
+  read_week_stop
 }
 read_limits
 
@@ -167,7 +183,7 @@ case "$MODE" in
     state="off"; overridden && state="on (until $(reset_time))"
     cap="below stop"; over_cap && cap="AT OR ABOVE STOP"
     [ -n "$RUN" ] && echo "long run: stop ${STOP}% for 5h and week (week: ${week_used:-?}%), usual stop ${USUAL_STOP}%"
-    [ "${WEEK_STOP_ENDS:-0}" -gt "$now" ] && echo "week: ${week_used:-?}% weekly stop: ${WEEK_STOP}% until $(day_time "$WEEK_STOP_ENDS") -> $(own_week_over && echo 'AT OR ABOVE STOP' || echo 'below stop')"
+    [ -n "$WEEK_STOP" ] && [ "$WEEK_STOP_ENDS" -gt "$now" ] && echo "week: ${week_used:-?}% weekly stop: ${WEEK_STOP}% until $(day_time "$WEEK_STOP_ENDS") -> $(own_week_over && echo 'AT OR ABOVE STOP' || echo 'below stop')"
     echo "5h: ${used:-?}% stop: ${STOP}% resets: $( [ -n "$resets" ] && reset_time || echo '?') -> $cap, override: $state"
     ;;
   --timer)
