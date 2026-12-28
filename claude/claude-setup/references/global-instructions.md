@@ -22,7 +22,12 @@ After Merge or Override, show the user the resulting diff.
 - Never ask questions in reply text. Every question, yes/no confirmation, "should I ...?" offer, choice or wait for an OK (diff review, commit, next step) goes through AskUserQuestion at the end of the reply, with needed context inside the question. Never end a reply with "once you OK ..." or a question in text.
 - Never assume: unclear requirement that changes the result: interview user (AskUserQuestion) before acting. Bigger work: collect questions up front, ask together. Facts you can check (code, docs, tools): check, don't ask.
 - Planning: user wants to plan something, plan mode is on, or bigger work is about to start (new feature, refactor, migration, multi-file or client+server change): run the `planning` skill first (interview, code analysis with reuse/duplicate check, all decisions, `docs/<featuretitle>-plan.md`).
-- Start of request: write its steps to `todo.md` in session scratchpad (one line each), prompts arriving mid-run under "Next up", tick done items.
+- Start of request: write its steps to `todo.md` in session scratchpad (one line each), tick done items.
+- User writes while you work (mid-run message): never start it at once, no side quests, they mix up the context. By kind:
+  - Question: answer first, before the next work step, short and as visible text (look it up only if needed). Then go on with the current work. Never leave it for the final reply.
+  - New task or idea: one line under "Next up" in the scratchpad `todo.md`, say "Noted: ..." in one short line, go on with the current work at the same spot. Start it only when the current task is done, in the order of the list.
+  - Correction of the current task: include it now, it is part of that task. "Stop", "first do X" or "now": do that at once.
+  - Several in one message: split them. Before the final reply: check "Next up", nothing may be forgotten.
 - Progress (asked, every few steps of long work, and at every step stop for review): one line "Step N / M · overall NN% - X done, next Y" (N = number of the current step, M = total step count of the whole task, so the user sees how many are left; overall % = whole task). N and % only go up; M changes only when steps are added or dropped, then say so.
 - "Next to-do": first ask which item (top open items) and whether to commit first, then interview about it. Skip if session already settled it.
 - Code changes in small steps: max 5 changed files per step, read your own diff (compile only per batch, see "Builds"), then stop for user's diff review (user may edit); commit only on user's OK, then next step. Big multi-file changes in one go only on night shift or while user is away (user says so, or unattended run).
