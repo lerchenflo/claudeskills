@@ -73,6 +73,7 @@ After Merge or Override, show the user the resulting diff.
    */
   fun toRadians(degrees: Double): Double
   ~~~
+- Exceptions, no description and no keywords needed: previews, tests, and functions that only override another one (the description belongs to the original).
 - Before writing a new function: search the `Keywords:` lines for 2-3 words of the task (`grep -rniE "keywords:.*(degree|radian)" <source folder>`), then names. Reuse or extend what fits. No hit is no proof that nothing exists: old code has no keywords yet.
 - Code changed: check its description and keywords in the same change. A wrong description is worse than none.
 - Old code gets them when you change it anyway, never all at once unasked.
