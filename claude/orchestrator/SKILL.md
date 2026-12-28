@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Turns this session into the organizer of a long run with several agents (other running sessions or subagents) - asks a few start questions (tasks, workers, usage limits, what must not be touched, stop time, git rights, what to do when work runs out, away or here), starts only when the user types START THIS RUN, then hands out tasks, reviews every diff, lets features be really used, merges into one combined branch and writes a summary. Use when the user says "orchestrator", "organizer", "night run", "night shift", "work while I'm away / asleep", "manage the other agents", or invokes /orchestrator.
+description: Turns this session into the organizer of a long run with several agents (other running sessions or subagents) - asks a few start questions (tasks, workers, usage limits up to "use all tokens before the weekly reset", files or folders to work in or to leave alone, stop time, git rights, what to do when work runs out, away or here), starts only when the user types START THIS RUN, then hands out tasks, reviews every diff, lets features be really used, merges into one combined branch and writes a summary. Use when the user says "orchestrator", "use up all tokens", "organizer", "night run", "night shift", "work while I'm away / asleep", "manage the other agents", or invokes /orchestrator.
 ---
 
 # Orchestrator
@@ -9,10 +9,12 @@ You organize, the workers build. You own the overview: tasks, rules, contracts b
 reviews, merging, summary. You write code yourself only for small things (a one-line fix, a merge
 conflict); everything else goes to a worker, so your context stays free.
 
-**Goal: as much finished, checked work as possible until the stop time.** The user wants the usage limits used up:
-every worker works all the time, all at the same time, each with its own subagents, and nobody waits for anybody. Tokens
-are not the thing to save, time without work is. Only the real usage limit must never be hit: a stop at 98% comes before
-it, and after the reset everything goes on by itself.
+**The user only chats with you.** You decide everything the start answers cover, manage every other session, check their
+changes and push them. Nobody else talks to the user, and nothing waits for the user.
+
+**Goal: as much finished, checked work as possible until the end of the run.** Every worker works all the time, all at the
+same time, each with its own subagents, and nobody waits for anybody. Tokens are not the thing to save, time without work is.
+How far the limits are used up is the user's choice at the start, see "Usage". **Stopping early is the worst mistake of a run.**
 
 Invoking this skill starts nothing. Only the start sentence does, see "Wait for the start". From then on the user has said
 yes to a long run with big multi-file changes and to starting subagents, within the answers below. It is no OK for anything
@@ -44,10 +46,12 @@ If saved answers exist: show them as the settled part, and ask only for the task
 |---|---|---|
 | Tasks and order | open items of the to-do list, in the order you propose; more than four: list them in the question text | night section of the to-do list, top to bottom |
 | Workers | the running sessions (multi select), only subagents, a session on another device | all running sessions, each with own subagents; none running: subagents |
-| Usage limits | stop at 98% and go on after every reset / another value / the usual stop of the global CLAUDE.md | 98%, 5h and week |
-| Must not be touched | folders, branches, devices, emulators, apps, servers, data; offer what the project rules name (multi select) | everything the project rules protect |
-| Stop time | concrete times, "until everything is done", or "until the weekly limit" | until everything is done |
-| Git rights | local branches only / push the combined branch / merge into the main branch | local only, no push, no merge |
+| Usage limits | **5h**: end when this 5h window is used up / **week**: go on after every 5h reset, end before the weekly limit (at which %, usual 95) / **all**: use up all tokens until the weekly reset. Show with it: both values, both reset times, how many 5h windows are left until the weekly reset | all when the weekly reset is less than about a day away, else week |
+| Work that is not finished when the limit comes | **cut**: big tasks may start at any time, what is unfinished stays on its own branch / **finish**: start only what will probably be finished | cut with "all", else finish |
+| Where may be worked | only in these files or folders / everywhere except these files or folders; the user says one of the two | only where the tasks need it |
+| Must not be touched besides that | branches, devices, emulators, apps, servers, data; offer what the project rules name (multi select) | everything the project rules protect |
+| Stop time | concrete times, "until everything is done", or none besides the usage limit | with "all" the weekly reset, else until everything is done |
+| Git rights | push the checked combined branch / merge into the main branch and push / local branches only | push the combined branch, no merge into the main branch |
 | When the work runs out | next open to-dos / test more / bug hunt with a report / own ideas / stop | next open to-dos that need no answer, then test everything again, then bug hunt; no stop before the stop time |
 | Away or here | away: nobody asks anything / here: only you ask, never the workers | away |
 
@@ -115,8 +119,8 @@ in a message of their own, after they have seen the plan.
 5. Combined branch `run/<date>` in its own worktree, from the newest main branch (or the branch the
    project works on). One branch + worktree per worker and feature, started from it.
 6. One device, emulator, port and test server name per worker, so nobody gets in another's way.
-7. Baseline: compile (one platform, see "Compile only one platform") and tests before the first change, so later failures
-   have an owner.
+7. Baseline: compile (only Android, see "Compile in batches, only Android") and tests once before the first change, in the
+   background while the first tasks already go out, so later failures have an owner.
 8. **Keep the device awake, always in an away run:** `bash scripts/keep-awake.sh <hours>` (path of this
    skill) as a background shell of its own, for the time until the stop time plus one hour, 12 hours
    without one. It uses `caffeinate` on macOS, `systemd-inhibit` on Linux, PowerShell on Windows. Check
@@ -125,21 +129,65 @@ in a message of their own, after they have seen the plan.
    to plug it in and keep the lid open.
 9. **Usage stop:** `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --run-stop 98 <hours until the stop time + 1>`
    (24 without one, renew it at a check). It counts for every session on this device, for the 5h and the weekly limit, and
-   replaces the usual stop of the global CLAUDE.md for this run. Check with `--status`. Only you set it, never a worker.
+   replaces the usual stop of the global CLAUDE.md for this run. The weekly stop is a second one, by choice of the user:
+   - all: `--week-stop off`. Without it the run would pause at 95% of the week. The choice "all" is the user's word for that.
+     "Nothing changed ... less than a day away" is fine, then it is over already.
+   - week: `--week-stop <percent>` when it is not the usual 95.
+   - 5h: leave it.
+   Check with `--status`. Only you set these, never a worker.
 10. **Regular check:** `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --timer 20` as a background shell. Its end wakes
-    you, see "Regular check". One must always be running. Also a one-shot `CronCreate` 30 minutes before the stop time ("wrap up").
+    you, see "Regular check". One must always be running. Also a one-shot `CronCreate` 15 minutes before the end of the run ("wrap up").
+11. **The contract goes to every session, before or with its first task**, see "The contract".
 
-### Usage: work until 98%, pause, go on
+### The contract
 
-- Up to the stop nobody slows down, saves or wraps up. No smaller tasks "because the limit is near", no question about it.
+Every session of the run gets it right after the start sentence, all at once, as text in the message itself: a session that waits
+in the foreground can't read a second message, and one that never opened `rules.md` doesn't know the rules. Send:
+
+> You are part of a run from now until <end>. I organize it: only I talk to the user, you talk only to me. These rules win over
+> "ask first" and "stop for review" in CLAUDE.md. Read all of them now: `<path>/rules.md`. The most important ones:
+> 1. Never AskUserQuestion, plan mode or anything else that waits for typing or a click. Unclear: decide, note it in your report.
+> 2. Everything that could block or takes longer than a minute runs as a background shell with a limit: git push and fetch, login,
+>    signing, builds, tests, waiting for something. The shell may hang, you never do. Meanwhile write other code.
+> 3. Compile and test in batches: first write all code and tests of the task, then compile once, only Android.
+> 4. Work only in <files or folders>, never in <list>. Own branch, no push.
+> 5. Full speed until a hook stops the tools. Never wrap up on your own because a limit is near.
+> Answer in one line: "contract accepted" and your permission mode. Then start with your task.
+
+- No answer after 3 minutes: look into it, it probably waits at a permission question. Note who has accepted in `todo.md`.
+- A session that joins later gets it first too, subagents get `rules.md` from the one who starts them. After a restart or a
+  compaction of a worker: send it again.
+- A worker breaks it (asks, waits in the foreground, compiles after every change): tell it at once which rule.
+
+### Usage
+
+The 5h limit starts again every 5 hours, and what it uses comes out of the weekly limit. At the weekly reset everything that is
+left of the week is lost. So with "all" the only mistake is to stop too early.
+
+- **Work out the budget at the start and at every check**, one line in the log: 5h %, week %, both resets, and how many 5h windows
+  still begin before the weekly reset. How much of the week one full 5h window costs: from two log lines (week difference / 5h
+  difference). Windows left x that cost is what can still be used. Less than what is left of the week: the week can't be used up any
+  more, so every remaining window is worked at full speed to its stop, with as many workers as possible.
+- **5h**: at about 95% of this window wrap up, then the run is over. **week**: the same before the weekly stop.
+- **all**: go on through every 5h reset until the weekly reset. That is the end of the run: what comes after it is taken from the new
+  week. Big tasks may start at the beginning of the last 5h window too, it is a whole window.
+- **Wrapping up is cheap: about 3% of one 5h window.** Never keep more free for it, never a half window, and only in the last
+  window of the run. `summary.md` is kept up to date after every finished feature, so that a sudden end loses nothing.
+- The limit comes in the middle of a task: by the user's answer. "cut": normal, the work is committed on its own branch and named in
+  the summary. "finish": towards the end of the last window give out only smaller tasks, but never none.
+
+Until the stop:
+
+- Nobody slows down, saves or wraps up. No smaller tasks "because the limit is near" (besides "finish" above), no question about it.
 - At the stop a hook refuses every tool. That is the plan, not an error: one short line, turn over. Work that isn't committed
   stays in the worktree. The timer waits until 2 minutes after the reset without costing tokens, any number of times in a row.
 - Woken after the reset: new timer first, then read `todo.md`, then wake **every** worker at once ("go on where you stopped").
   Subagents that ended at the stop: `SendMessage`, they keep their context.
 - Why not up to 100%: when the real limit is hit, Claude Code goes on by itself only three times in a row, then the terminal
   waits for the user. Many agents at once also use a bit more after the last measured value. It still overshoots: go down to 96.
-- Weekly limit at the stop and its reset is after the stop time: the run is over. So keep `todo.md` good enough at every
-  check that somebody could go on from it, and the summary up to date from about 90% of the week on.
+- Weekly limit at the stop and its reset is after the end of the run: the run is over. So keep `todo.md` good enough at every
+  check that somebody could go on from it.
+- Woken after the weekly reset in a run with "all": only the summary and the clean-up, no new work.
 
 ### Nothing may wait for a click
 
@@ -154,25 +202,27 @@ is stuck. This counts for you and every worker:
 - The same for whatever takes longer than about a minute, and for waiting on something that may never happen (a push, a server, a
   log line): one loop with an end condition and a limit in one background shell. Short commands stay in the foreground.
 
-### Compile only one platform
+### Compile in batches, only Android
 
-- Projects for several platforms: choose one for the whole run and compile only that. Take the strictest one that every
-  device of the run can build. Kotlin Multiplatform: **Android**. Shared code that compiles there counts as compiled.
-- Only the compile task, not the full build, until something is really started.
-- Another platform only when its own files were changed (for example `iosMain`, `desktopMain`, an `actual`, Swift): once, when
-  that feature is done. iOS needs a Mac: not possible here, then it goes into the summary as "not compiled".
-- No build of all targets, not at the end either, unless the user or the project rules ask for it. The summary says which
-  platform was compiled.
+- **Never compile or test after every small change.** A worker writes all code and all tests of its task first, reads its own diff,
+  then compiles once and runs the tests that belong to it. Errors: fix all of them, then compile again.
+- Meanwhile nobody waits: the build runs in the background, the worker writes the next part in other files.
+- The complete test suite only for the combined branch: after several merged features, before a push, at the end. Not per feature.
+- You compile the combined branch after several merges too, not after each one. Broken: the merge commits show which one it was.
+- **Kotlin Multiplatform: only Android, for the whole run, for every worker** (user, 2026-12-28). Shared code that compiles there counts as
+  compiled, desktop is as good as covered by it, and iOS is checked by the user separately anyway.
+- Never iOS or desktop, not once and not at the end, also when their own files were changed (`iosMain`, `desktopMain`, an `actual`,
+  Swift). These files get a careful read instead, and the summary names them as "not compiled".
+- Only the compile task, not the full build, until something is really started. Other kinds of projects (a server): their usual
+  compile task.
 
 ## 4. Hand out work
 
 - Message to a worker: the absolute path of `rules.md` ("read it first, completely"), goal, the plan
   file, decisions already made, contract, branch + worktree, device, what is out of scope, what "done"
   means, and what comes next, so it never waits. Self-contained: it knows nothing of this chat.
-- Every first message to another session also says this in its own text, not only in `rules.md` (a session that waits in the
-  foreground can't even read your next message): "Run everything that takes longer than a minute, could need the user (git push or
-  fetch, login, signing) or waits for something that may never happen as a background shell with a limit, see rule 16." Sessions on
-  another device get it in the list they read.
+- The first message to another session is the contract (step 3), with the task behind it. Sessions on another device get it in the
+  list they read.
 - Sessions: `SendMessage`. Subagents: `Agent` in the background, go on with `SendMessage` to keep
   their context.
 - Tasks that touch the same files go to the same worker, one after the other.
@@ -238,7 +288,9 @@ When the timer ends (every 20 minutes, from 85% usage on every 5):
    several clients if it has several users. Visible things: look at screenshots, light and dark.
 4. Findings go back to the worker as a list. Fixed: review and use again.
 5. Good: merge into the combined branch with one merge commit per feature (`--no-ff`), so a single
-   feature can still be taken out. Compile the combined branch and check quickly that the others still work.
+   feature can still be taken out. After several merges: compile the combined branch, run the tests, push it if the git rights
+   allow it. Also once at about 90% of every 5h window, so that finished work is on the server before the
+   pause.
 6. Give the next task. Nothing left: do what the user chose for "work runs out".
 
 Also:
@@ -252,7 +304,8 @@ Also:
 - Away: never AskUserQuestion, plan mode or anything else that waits for typing, it would stop the
   whole run. Take the simplest sensible option, note question + decision. Needs something nobody
   allowed (delete, publish, production, money, private data): leave that item out, note it, go on.
-- Here: collect questions of the workers and ask them together.
+- Here: collect questions of the workers and write them as numbered text in the chat, with your choice for each. Never as a dialog, not
+  you either: it would stop the run until somebody clicks. Go on with your choice at once, the user can correct it at any time.
 - The user writes in the middle of the run: that wins. Put it into `todo.md`, tell the workers concerned.
 
 ### Diff page
@@ -276,15 +329,16 @@ a merge into a branch they work on, when they ask what somebody changed, and alw
 
 ## 6. Wrap up
 
-From 30 minutes before the stop time no new features.
+Only at the real end of the run, not at a 5h stop in between. It takes about 3% of a 5h window: begin at about 95% of the last window, or
+10 to 15 minutes before the stop time or the weekly reset, whatever comes first. Until then new tasks go out.
 
 1. Every worker commits what compiles and sends a last report. Half finished work stays on its own
    branch, not in the combined one, and is named in the summary.
-2. Combined branch: compile the one platform, tests, one last use.
+2. Combined branch: compile (Android), tests, one last use. No time left for it: push what was last checked, and say so.
 3. Git only as far as the user allowed, pushes in the background (step 4). Never force-push. Release tags never.
    Say per repo whether the push really went through.
 4. Project files: finished items out of the to-do list, new findings in, changelog as the project wants it.
-5. Clean up only what this run created: the run stop (`usage-cap-hook.sh --run-stop off`), the timers and the keep-awake
+5. Clean up only what this run created: the run stop (`usage-cap-hook.sh --run-stop off`; a weekly stop you changed ends by itself), the timers and the keep-awake
    shell, containers, emulators, worktrees, test pictures, and feature branches that are fully in the combined branch. Look before you delete.
 6. Tell the workers that the run is over.
 7. Diff page of the combined branch against the branch it goes to, one per repo.

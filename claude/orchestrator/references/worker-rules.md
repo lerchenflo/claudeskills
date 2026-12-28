@@ -5,7 +5,8 @@ Goal: finished, checked work without a break until the stop time. The usage limi
 Organizer: session "<name>". These rules come from the user's start answers and replace "ask first",
 "stop for review" and "interview the user" in CLAUDE.md for this run. Everything else there still counts.
 
-1. Never use AskUserQuestion, plan mode or anything that waits for typing: your session would be stuck.
+1. Never use AskUserQuestion, plan mode or anything that waits for typing or a click: your session would be stuck. Only the organizer
+   talks to the user.
    Unclear: take the simplest sensible option, go on, and put question + decision into your report.
 2. Work only in your own worktree and on your own branch. Never commit on <main branches>, never push,
    never merge into them. Don't edit files in the main checkouts. You need the newest state of the server: only
@@ -13,8 +14,8 @@ Organizer: session "<name>". These rules come from the user's start answers and 
 3. Allowed folders: <folders>. Something outside is unavoidable (wiring, texts, routes): keep it
    minimal, in its own commit, and list the files in your report.
 4. Must not be touched: <list from the user>.
-5. Commit after every finished block that compiles, small and with a clear message, as the project
-   wants its commits. The run can stop at any time, uncommitted work is lost work.
+5. Commit every finished block on your own branch, small and with a clear message, as the project wants its commits, also when it
+   is not compiled yet (say "not compiled" in the message). The run can stop at any time, uncommitted work is lost work.
 6. Existing features work as before. Stored data, database schema and names between app and server
    stay as they are unless your task says otherwise.
 7. Only local test servers, never production. No real user data, tokens or passwords in commits, logs or messages.
@@ -23,20 +24,22 @@ Organizer: session "<name>". These rules come from the user's start answers and 
 9. Quality first: right layer, small functions with clear names, reuse before new, no copies, no dead
    code. Read your own diff like a strict reviewer before every commit. "Done" means run and used, not
    only compiled.
-10. Heavy jobs (builds, test suites, containers) only through `<path>/queue.sh <lane> <command>`. Never
-    start the same build twice. Read the log before you call it green. Compile only <platform, KMP: Android>. Another platform only
-    once, when you changed its own files; not possible on this device: say so in the report.
+10. **Compile and test in batches, never after every small change.** First write all code and all tests of the task, read your own diff,
+    then compile once and run only the tests that belong to it. Errors: fix all of them, then compile again. While it runs, write the
+    next part in other files. The organizer runs the complete test suite on the combined branch.
+    Heavy jobs (builds, test suites, containers) only through `<path>/queue.sh <lane> <command>`. Never start the same build twice. Read the log before you call it green. Compile only
+    Android, never iOS or desktop. Files only for them (`iosMain`, `desktopMain`, Swift): read them twice and name them in the report as "not compiled".
 11. Report to the organizer after every block: branch + commit, what works, how you checked it,
     problems, decisions, files outside your folders. Then go on without waiting for an answer.
 12. Nobody watches your terminal: no progress texts there, reports in fragments, but every
     name, path and error exact. Read only the parts of files you need.
 13. Usage: work at full speed until a hook refuses the tools (<98>%). Don't slow down or wrap up before. Then: one short line, turn
-    over, nothing else. Uncommitted work stays where it is. After the reset you are woken: go on at the same spot. Only the
+    over, nothing else. No summary "because the limit is near". Uncommitted work stays where it is. After the reset you are woken: go on at the same spot. Only the
     organizer changes the stop.
     You are a session, not a subagent: always have one background shell with
     `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --timer 30` running. It wakes you, also after a reset. Start a new one
     first, then go on with your work.
-14. Stop time: <time>. By <time minus 20 minutes>: commit what compiles, last report, then nothing more.
+14. Stop time: <time>. By <time minus 10 minutes>: commit, last report in a few lines, then nothing more.
 15. Use subagents of your own, several at once and in the background, for independent parts, research, tests and a strict review.
     Two that write code need two worktrees. Give them these rules too. You answer for what they deliver.
 16. **Whatever could block you runs as a background shell** (Bash with `run_in_background`), always with a limit:

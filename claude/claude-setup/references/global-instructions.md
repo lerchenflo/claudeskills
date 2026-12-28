@@ -25,7 +25,7 @@ After Merge or Override, show the user the resulting diff.
 - Start of request: write its steps to `todo.md` in session scratchpad (one line each), prompts arriving mid-run under "Next up", tick done items.
 - Progress (asked, every few steps of long work, and at every step stop for review): one line "Step N / M · overall NN% - X done, next Y" (N = number of the current step, M = total step count of the whole task, so the user sees how many are left; overall % = whole task). N and % only go up; M changes only when steps are added or dropped, then say so.
 - "Next to-do": first ask which item (top open items) and whether to commit first, then interview about it. Skip if session already settled it.
-- Code changes in small steps: max 5 changed files per step, compile/check, then stop for user's diff review (user may edit); commit only on user's OK, then next step. Big multi-file changes in one go only on night shift or while user is away (user says so, or unattended run).
+- Code changes in small steps: max 5 changed files per step, read your own diff (compile only per batch, see "Builds"), then stop for user's diff review (user may edit); commit only on user's OK, then next step. Big multi-file changes in one go only on night shift or while user is away (user says so, or unattended run).
 
 ## Reply format
 - Every reply short: few sentences, only what really matters. No recap, no tool output repeated, no big blocks.
@@ -85,6 +85,10 @@ After Merge or Override, show the user the resulting diff.
 
 ## Builds
 - Compile tasks (e.g. Gradle `compile*`) free only when not on laptop. Laptop check: macOS `pmset -g batt | grep -q InternalBattery` (match), Linux `ls /sys/class/power_supply/BAT*` (exists), Windows `Get-CimInstance Win32_Battery` (result). On laptop, and for every other build task (tests, assemble, run, install, full build, publish): only when user asks.
+- Compile in batches, never after every small change: write all code (and tests) of the task or several small tasks first, read your own diff, then compile once. Errors: fix all of them, then compile again. Always once before a push.
+- Tests the same: write several, run the affected ones once at the end of the batch. Complete suite only before a push or merge into the main branch, or when the user asks.
+- Builds and tests run as background shell: keep writing code in other files meanwhile. Before starting one: check that no other build of the project runs (user, other session), two at once run out of memory.
+- Anything that could block (git push/fetch/pull, login, signing, waiting for a server or log line) runs as background shell with a time limit, never in the foreground.
 
 ## Scheduled start
 - "Start at 14:40" etc.: one-shot `CronCreate` (local time) with full task as prompt, never sleep/poll. Tell user the time; job lives only while session is open.
