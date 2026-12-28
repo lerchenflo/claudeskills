@@ -61,6 +61,22 @@ After Merge or Override, show the user the resulting diff.
 ## Git
 - No Claude attribution in commits/PRs (`"attribution": {"commit": "", "pr": ""}` in `~/.claude/settings.json`).
 
+## Code comments
+- Every function and every class you write or change gets a short description as doc comment (KDoc, JSDoc, docstring ...), in simple English:
+  - Function: what it does in 1 sentence, plus what the names don't say (unit, range, null, side effect).
+  - Class: what it is for in 1-2 sentences, and how it works together with other classes, as links (`[OtherClass]`) so a rename finds them.
+- Last line of each function description: `Keywords:` with 3-8 plain lowercase words, comma separated: what it does, input, output, and other words somebody would search for (not only those of the name). Always on one line, so grep finds it.
+  ~~~
+  /**
+   * Converts an angle from degrees to radians.
+   * Keywords: convert, angle, degrees, radians, rotation
+   */
+  fun toRadians(degrees: Double): Double
+  ~~~
+- Before writing a new function: search the `Keywords:` lines for 2-3 words of the task (`grep -rniE "keywords:.*(degree|radian)" <source folder>`), then names. Reuse or extend what fits. No hit is no proof that nothing exists: old code has no keywords yet.
+- Code changed: check its description and keywords in the same change. A wrong description is worse than none.
+- Old code gets them when you change it anyway, never all at once unasked.
+
 ## Client + server repos
 - Change code only in own repo; reading the other is fine.
 - Approved change needs the other repo: `ListAgents`; live session: `SendMessage`; else add it to the other repo's to-do file (named in its CLAUDE.md) with source + date. That file is the only one you may write there.
