@@ -9,6 +9,9 @@
 #   usage-cap-hook.sh --run-stop <percent> <hours> | off
 #                                    Another stop value for a long run (orchestrator), for every session on this device.
 #                                    Counts for the weekly limit too, and ends by itself after <hours>.
+#   usage-cap-hook.sh --week-stop <percent> | off
+#                                    Own stop value for the weekly limit, for every session on this device, until it is changed.
+#                                    "ignore the limit" and --allow-window don't lift it, only "--week-stop off" on the user's word.
 #   usage-cap-hook.sh --timer <minutes>
 #                                    Background shell that ends after <minutes>, but never while the stop holds: then it
 #                                    ends 2 minutes after the reset. Its end wakes the session; waiting costs no tokens.
@@ -25,6 +28,7 @@ STATE="$HOME/.claude/state"
 LIMITS="$STATE/rate_limits.json"
 OVERRIDE="$STATE/usage-cap-override"
 RUN_STOP="$STATE/usage-run-stop"
+WEEK_STOP_FILE="$STATE/usage-week-stop"
 MODES="$STATE/session-modes"
 MODE="${1:-}"
 
@@ -50,6 +54,9 @@ read_run_stop() {
 }
 USUAL_STOP="$STOP"
 read_run_stop
+
+WEEK_STOP="$(cat "$WEEK_STOP_FILE" 2>/dev/null)"
+case "$WEEK_STOP" in *[!0-9]*) WEEK_STOP="" ;; esac
 
 input=""
 if [ "$MODE" = "pretool" ] || [ "$MODE" = "prompt" ]; then
@@ -88,6 +95,16 @@ if [ "$MODE" = "--run-stop" ]; then
   exit 0
 fi
 
+if [ "$MODE" = "--week-stop" ]; then
+  if [ "${2:-}" = off ]; then rm -f "$WEEK_STOP_FILE"; echo "weekly stop off"; exit 0; fi
+  case "${2:-}" in ''|*[!0-9]*) echo "usage: usage-cap-hook.sh --week-stop <percent> | off" >&2; exit 2 ;; esac
+  if [ "$2" -lt 1 ] || [ "$2" -gt 99 ]; then echo "percent has to be 1 to 99" >&2; exit 2; fi
+  mkdir -p "$STATE"
+  echo "$2" > "$WEEK_STOP_FILE"
+  echo "weekly stop ${2}%, for every session on this device"
+  exit 0
+fi
+
 command -v jq >/dev/null 2>&1 || exit 0
 [ -f "$LIMITS" ] || [ "$MODE" = "--timer" ] || exit 0
 
@@ -106,18 +123,23 @@ reset_time() {
   date -r "$at" '+%H:%M' 2>/dev/null || date -d "@$at" '+%H:%M' 2>/dev/null || echo "$at"
 }
 
-# reached <used> <resets>
+# reached <used> <resets> [<stop>]
 reached() {
   [ -n "$1" ] && [ -n "$2" ] || return 1
   # A window whose reset already passed is stale: the next redraw shows the new window.
   [ "${2%.*}" -gt "$now" ] 2>/dev/null || return 1
-  awk -v u="$1" -v s="$STOP" 'BEGIN { exit !(u + 0 >= s + 0) }'
+  awk -v u="$1" -v s="${3:-$STOP}" 'BEGIN { exit !(u + 0 >= s + 0) }'
 }
 
-week_over() { [ -n "$RUN" ] && reached "$week_used" "$week_resets"; }
+own_week_over() { [ -n "$WEEK_STOP" ] && reached "$week_used" "$week_resets" "$WEEK_STOP"; }
+week_over() { own_week_over || { [ -n "$RUN" ] && reached "$week_used" "$week_resets"; }; }
+week_message() {
+  local at; at="$(date -r "$week_resets" '+%a %H:%M' 2>/dev/null || date -d "@$week_resets" '+%a %H:%M')"
+  echo "Weekly usage is at ${week_used}% (weekly stop at ${WEEK_STOP}%, resets ${at}). Tool calls are blocked. Stop cleanly: report the state in text and say how to continue after ${at}. 'ignore the limit' does not lift it; only if the user explicitly lifts the weekly stop, run: bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --week-stop off"
+}
 over_cap() { reached "$used" "$resets" || week_over; }
 
-# "ignore the limit" lifts the 5h stop, never the weekly one of a run
+# "ignore the limit" lifts the 5h stop, never a weekly one
 stopped() { week_over || { reached "$used" "$resets" && ! overridden; }; }
 
 overridden() {
@@ -139,6 +161,7 @@ case "$MODE" in
     state="off"; overridden && state="on (until $(reset_time))"
     cap="below stop"; over_cap && cap="AT OR ABOVE STOP"
     [ -n "$RUN" ] && echo "long run: stop ${STOP}% for 5h and week (week: ${week_used:-?}%), usual stop ${USUAL_STOP}%"
+    [ -n "$WEEK_STOP" ] && echo "week: ${week_used:-?}% weekly stop: ${WEEK_STOP}% -> $(own_week_over && echo 'AT OR ABOVE STOP' || echo 'below stop')"
     echo "5h: ${used:-?}% stop: ${STOP}% resets: $( [ -n "$resets" ] && reset_time || echo '?') -> $cap, override: $state"
     ;;
   --timer)
@@ -160,6 +183,7 @@ case "$MODE" in
     fi
     stopped || exit 0
     msg="5h usage is at ${used}% (stop at ${STOP}%, window resets $(reset_time)). Tool calls are blocked. Stop cleanly: report the state in text and say how to continue after $(reset_time). The user lifts the stop for this window by saying 'ignore the limit'."
+    own_week_over && msg="$(week_message)"
     jq -n --arg m "$msg" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $m}}'
     ;;
   pretool)
@@ -168,6 +192,7 @@ case "$MODE" in
     case "$cmd" in *usage-cap-hook.sh*) exit 0 ;; esac
     msg="5h usage is at ${used}% (stop at ${STOP}%, window resets $(reset_time)): tool call blocked. Stop now and report the state in text: what is done, what is open, how to continue after $(reset_time). Only if the user explicitly says to ignore the limit, run: bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --allow-window"
     [ -n "$RUN" ] && msg="Pause of the long run: 5h ${used}%, week ${week_used:-?}%, stop ${STOP}%. This is normal, nothing is lost. Try no other tool and write no report. A session without a running timer: start 'bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --timer 0' as a background shell, it wakes you after the reset. Then end the turn with one short line, and go on at the same spot when you are woken."
+    own_week_over && msg="$(week_message)"
     jq -n --arg m "$msg" '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $m}}'
     ;;
 esac
