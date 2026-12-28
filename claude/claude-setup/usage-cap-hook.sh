@@ -10,7 +10,8 @@
 #                                    Another stop value for a long run (orchestrator), for every session on this device.
 #                                    Counts for the weekly limit too, and ends by itself after <hours>.
 #   usage-cap-hook.sh --week-stop <percent> | off
-#                                    Own stop value for the weekly limit, for every session on this device, until it is changed.
+#                                    Own stop value for the running weekly limit, for every session on this device. It ends by
+#                                    itself one day before the weekly reset, so the rest can be used up, and is not set again.
 #                                    "ignore the limit" and --allow-window don't lift it, only "--week-stop off" on the user's word.
 #   usage-cap-hook.sh --timer <minutes>
 #                                    Background shell that ends after <minutes>, but never while the stop holds: then it
@@ -55,8 +56,9 @@ read_run_stop() {
 USUAL_STOP="$STOP"
 read_run_stop
 
-WEEK_STOP="$(cat "$WEEK_STOP_FILE" 2>/dev/null)"
-case "$WEEK_STOP" in *[!0-9]*) WEEK_STOP="" ;; esac
+# "<percent> <ends at>"
+WEEK_STOP="" WEEK_STOP_ENDS=""
+[ -f "$WEEK_STOP_FILE" ] && read -r WEEK_STOP WEEK_STOP_ENDS < "$WEEK_STOP_FILE"
 
 input=""
 if [ "$MODE" = "pretool" ] || [ "$MODE" = "prompt" ]; then
@@ -95,13 +97,17 @@ if [ "$MODE" = "--run-stop" ]; then
   exit 0
 fi
 
+day_time() { date -r "$1" '+%a %d.%m. %H:%M' 2>/dev/null || date -d "@$1" '+%a %d.%m. %H:%M'; }
+
 if [ "$MODE" = "--week-stop" ]; then
   if [ "${2:-}" = off ]; then rm -f "$WEEK_STOP_FILE"; echo "weekly stop off"; exit 0; fi
   case "${2:-}" in ''|*[!0-9]*) echo "usage: usage-cap-hook.sh --week-stop <percent> | off" >&2; exit 2 ;; esac
   if [ "$2" -lt 1 ] || [ "$2" -gt 99 ]; then echo "percent has to be 1 to 99" >&2; exit 2; fi
-  mkdir -p "$STATE"
-  echo "$2" > "$WEEK_STOP_FILE"
-  echo "weekly stop ${2}%, for every session on this device"
+  week_resets="$(jq -r '.rate_limits.seven_day.resets_at // empty' "$LIMITS" 2>/dev/null)"
+  ends=$(( ${week_resets:-0} - 86400 ))
+  if [ "$ends" -le "$(date +%s)" ]; then echo "no weekly stop set: the weekly reset is unknown or less than a day away" >&2; exit 1; fi
+  echo "$2 $ends" > "$WEEK_STOP_FILE"
+  echo "weekly stop ${2}% until $(day_time "$ends"), for every session on this device"
   exit 0
 fi
 
@@ -131,11 +137,11 @@ reached() {
   awk -v u="$1" -v s="${3:-$STOP}" 'BEGIN { exit !(u + 0 >= s + 0) }'
 }
 
-own_week_over() { [ -n "$WEEK_STOP" ] && reached "$week_used" "$week_resets" "$WEEK_STOP"; }
+own_week_over() { [ -n "$WEEK_STOP" ] && [ "${WEEK_STOP_ENDS:-0}" -gt "$now" ] 2>/dev/null && reached "$week_used" "$week_resets" "$WEEK_STOP"; }
 week_over() { own_week_over || { [ -n "$RUN" ] && reached "$week_used" "$week_resets"; }; }
 week_message() {
-  local at; at="$(date -r "$week_resets" '+%a %H:%M' 2>/dev/null || date -d "@$week_resets" '+%a %H:%M')"
-  echo "Weekly usage is at ${week_used}% (weekly stop at ${WEEK_STOP}%, resets ${at}). Tool calls are blocked. Stop cleanly: report the state in text and say how to continue after ${at}. 'ignore the limit' does not lift it; only if the user explicitly lifts the weekly stop, run: bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --week-stop off"
+  local at; at="$(day_time "$WEEK_STOP_ENDS")"
+  echo "Weekly usage is at ${week_used}% (weekly stop at ${WEEK_STOP}%, it ends ${at}, one day before the reset). Tool calls are blocked. Stop cleanly: report the state in text and say how to continue after ${at}. 'ignore the limit' does not lift it; only if the user explicitly lifts the weekly stop, run: bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --week-stop off"
 }
 over_cap() { reached "$used" "$resets" || week_over; }
 
@@ -161,7 +167,7 @@ case "$MODE" in
     state="off"; overridden && state="on (until $(reset_time))"
     cap="below stop"; over_cap && cap="AT OR ABOVE STOP"
     [ -n "$RUN" ] && echo "long run: stop ${STOP}% for 5h and week (week: ${week_used:-?}%), usual stop ${USUAL_STOP}%"
-    [ -n "$WEEK_STOP" ] && echo "week: ${week_used:-?}% weekly stop: ${WEEK_STOP}% -> $(own_week_over && echo 'AT OR ABOVE STOP' || echo 'below stop')"
+    [ "${WEEK_STOP_ENDS:-0}" -gt "$now" ] && echo "week: ${week_used:-?}% weekly stop: ${WEEK_STOP}% until $(day_time "$WEEK_STOP_ENDS") -> $(own_week_over && echo 'AT OR ABOVE STOP' || echo 'below stop')"
     echo "5h: ${used:-?}% stop: ${STOP}% resets: $( [ -n "$resets" ] && reset_time || echo '?') -> $cap, override: $state"
     ;;
   --timer)
