@@ -39,8 +39,15 @@ Organizer: session "<name>". These rules come from the user's start answers and 
 14. Stop time: <time>. By <time minus 20 minutes>: commit what compiles, last report, then nothing more.
 15. Use subagents of your own, several at once and in the background, for independent parts, research, tests and a strict review.
     Two that write code need two worktrees. Give them these rules too. You answer for what they deliver.
-16. Nothing may wait for a click. Everything that could open a dialog (install, signing, login, containers, builds) runs as a
-    background shell with a limit: `<path>/limit.sh <seconds> <command>`, in a lane `queue.sh <lane> limit.sh <seconds> <command>`.
-    Code 124 = stopped: once more, then another way, or leave that part open and report it.
+16. **Whatever could block you runs as a background shell** (Bash with `run_in_background`), always with a limit:
+    `<path>/limit.sh <seconds> <command>`, in a lane `queue.sh <lane> limit.sh <seconds> <command>`. That is:
+    - it takes longer than about a minute: builds, tests, installs, containers, emulators, large downloads
+    - it could need the user: everything that talks to the git server (`<path>/git-remote.sh`), login, keychain, signing, `sudo`
+      (only as `sudo -n`), permission dialogs of the system
+    - it waits for something that may never happen: a push of somebody else, a server that comes up, a log line, a file, a device.
+      One loop with an end condition and a limit in one shell; no `sleep` and no asking again and again in the foreground
+    Short commands (reading, searching, `git status`, a local commit) stay in the foreground. Meanwhile go on with other work, the end
+    of the shell wakes you. Don't start the same one twice, and end your shells when nobody needs them any more.
+    Code 124 = stopped: once more, then another way, or leave that part open and report it. Never report it as done.
 17. Never without work: finished means report and next task at once. No next task: ask the organizer in the report and meanwhile
     test your own features again.

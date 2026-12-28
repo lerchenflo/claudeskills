@@ -151,6 +151,8 @@ is stuck. This counts for you and every worker:
 - Code 124: stopped at the limit. Look at the log and a screenshot, try once more. The same again: another way to check the
   work, or leave that part open, note it for the user, go on.
 - Never wait in the foreground for a build, a worker or a device. Start it in the background and do the next thing.
+- The same for whatever takes longer than about a minute, and for waiting on something that may never happen (a push, a server, a
+  log line): one loop with an end condition and a limit in one background shell. Short commands stay in the foreground.
 
 ### Compile only one platform
 
@@ -167,6 +169,10 @@ is stuck. This counts for you and every worker:
 - Message to a worker: the absolute path of `rules.md` ("read it first, completely"), goal, the plan
   file, decisions already made, contract, branch + worktree, device, what is out of scope, what "done"
   means, and what comes next, so it never waits. Self-contained: it knows nothing of this chat.
+- Every first message to another session also says this in its own text, not only in `rules.md` (a session that waits in the
+  foreground can't even read your next message): "Run everything that takes longer than a minute, could need the user (git push or
+  fetch, login, signing) or waits for something that may never happen as a background shell with a limit, see rule 16." Sessions on
+  another device get it in the list they read.
 - Sessions: `SendMessage`. Subagents: `Agent` in the background, go on with `SendMessage` to keep
   their context.
 - Tasks that touch the same files go to the same worker, one after the other.
