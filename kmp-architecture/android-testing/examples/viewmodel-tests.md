@@ -6,12 +6,12 @@
 class NoteListViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
 
-    @BeforeEach
+    @BeforeTest
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
     }
 
-    @AfterEach
+    @AfterTest
     fun tearDown() {
         Dispatchers.resetMain()
     }

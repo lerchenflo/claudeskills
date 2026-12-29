@@ -10,8 +10,8 @@ object HttpClientFactory {
         install(ContentNegotiation) { json() }
         install(Auth) {
             bearer {
-                loadTokens { /* load from DataStore */ }
-                refreshTokens { /* call refresh endpoint, save new tokens */ }
+                loadTokens { /* load from KSafe */ }
+                refreshTokens { /* call refresh endpoint, save new tokens in KSafe */ }
             }
         }
         install(Logging) { logger = Logger.DEFAULT; level = LogLevel.ALL }
@@ -34,4 +34,4 @@ suspend fun getNotes(): Result<List<NoteDto>, DataError.Network> {
 
 ## Token Storage
 
-Store tokens in DataStore (in `core:data` or a dedicated `:core:auth` / `:feature:auth:data` module). The Ktor `Auth` plugin reads/writes tokens and handles 401 refresh automatically.
+Store tokens encrypted with KSafe, never in plain DataStore (in `core:data` or a dedicated `:core:auth` / `:feature:auth:data` module). The Ktor `Auth` plugin reads/writes tokens and handles 401 refresh automatically.

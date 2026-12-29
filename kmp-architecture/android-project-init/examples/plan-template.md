@@ -22,7 +22,7 @@ Present this structured plan for approval after the interview:
 | Error handling | [Yes/No] | [Result + DataError] |
 | Image loading | [Yes/No] | [Coil] |
 | DI | Yes | [Koin modules] |
-| Testing | [Yes/No] | [JUnit5, Turbine, AssertK] |
+| Testing | [Yes/No] | [kotlin.test, Turbine, AssertK] |
 
 ### Features to Scaffold
 

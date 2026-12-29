@@ -1,7 +1,7 @@
 ---
 name: android-testing
 description: |
-  Testing patterns for Android/KMP - ViewModel unit tests with JUnit5, Turbine, AssertK, UnconfinedTestDispatcher, fake repositories, SavedStateHandle, and Compose UI tests. Use this skill ONLY when the user explicitly asks for testing. Do not proactively suggest tests or add test infrastructure. Trigger on phrases like "write a test", "unit test the ViewModel", "test a repository", "Turbine", "fake repository", "UnconfinedTestDispatcher", "runTest", "ComposeTestRule", or "JUnit5".
+  Testing patterns for Android/KMP - ViewModel unit tests with kotlin.test, Turbine, AssertK, UnconfinedTestDispatcher, fake repositories, SavedStateHandle, and Compose UI tests. Use this skill ONLY when the user explicitly asks for testing. Do not proactively suggest tests or add test infrastructure. Trigger on phrases like "write a test", "unit test the ViewModel", "test a repository", "Turbine", "fake repository", "UnconfinedTestDispatcher", "runTest", "ComposeTestRule", "kotlin.test", or "JUnit5".
 ---
 
 > **Important:** This skill should ONLY be applied when the user explicitly asks for testing. Do not proactively suggest tests, add test dependencies, or create test infrastructure.
@@ -25,7 +25,7 @@ Recommendations, not rules: suggest these first with a short reason (in a questi
 
 | Concern | Library |
 |---|---|
-| Test framework | JUnit5 |
+| Test framework | `kotlin.test` (JUnit5 only for JVM or Android only code) |
 | Assertions | AssertK |
 | Flow / StateFlow testing | Turbine |
 | Coroutine testing | `kotlinx-coroutines-test` + `UnconfinedTestDispatcher` |
@@ -46,7 +46,7 @@ Full code examples live in `examples/`. Read the matching file before writing te
 
 ## Rules
 
-- ViewModel tests: `Dispatchers.setMain(UnconfinedTestDispatcher())` in `@BeforeEach`, `Dispatchers.resetMain()` in `@AfterEach`.
+- ViewModel tests: `Dispatchers.setMain(UnconfinedTestDispatcher())` in `@BeforeTest`, `Dispatchers.resetMain()` in `@AfterTest`.
 - Test `StateFlow` and event `Flow` with Turbine (`.test { awaitItem() }`).
 - Prefer **fakes** (simple in-memory implementations) over mocks — fakes are simpler and catch more real bugs.
 - `SavedStateHandle` is instantiated directly in tests — no mocking needed.

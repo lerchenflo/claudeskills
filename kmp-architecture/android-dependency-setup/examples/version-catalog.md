@@ -5,41 +5,42 @@
 ```toml
 [versions]
 # Build tooling
-agp = "9.1.0"                          # Android Gradle Plugin
-kotlin = "2.3.20"                       # Kotlin compiler
-ksp = "2.3.5"                           # Kotlin Symbol Processing — must track Kotlin version
+agp = "9.5.3"                          # Android Gradle Plugin
+kotlin = "2.4.21"                       # Kotlin compiler
+ksp = "2.3.14"                          # Kotlin Symbol Processing — must track Kotlin version
 
 # Compose
-composeMultiplatform = "1.10.3"         # JetBrains Compose Multiplatform
-composeBom = "2026.03.01"              # AndroidX Compose BOM — pins all Compose artifact versions
+composeMultiplatform = "1.13.0"         # JetBrains Compose Multiplatform
+# No AndroidX Compose BOM in KMP: a newer BOM raises Compose on Android above what CMP is built for
 
 # AndroidX
-androidx-activity = "1.13.0"            # Activity Compose integration
-androidx-lifecycle = "2.10.0"           # Lifecycle-aware components (ViewModel, runtime)
+androidx-activity = "1.13.1"            # Activity Compose integration
+androidx-lifecycle = "2.11.0"           # Lifecycle-aware components (ViewModel, runtime)
 
 # Database
-room = "2.8.4"                          # Room ORM
-sqlite = "2.6.2"                        # Bundled SQLite engine
+room = "2.8.5"                          # Room ORM
+sqlite = "2.7.1"                        # Bundled SQLite engine
 
 # DI
-koin-core = "4.2.0"                     # Koin DI framework
-koin-annotations = "4.2.0"             # Koin annotation processor definitions
-koin-plugin = "0.6.2"                   # Koin KSP compiler plugin
+koin-core = "4.2.2"                     # Koin DI framework
+koin-annotations = "4.2.2"             # Koin annotation processor definitions
+koin-plugin = "1.2.4"                   # Koin KSP compiler plugin
 
 # Local storage
-datastore = "1.2.1"                     # Jetpack DataStore
+datastore = "1.3.0"                     # Jetpack DataStore
+ksafe = "3.3.2"                         # Encrypted storage (optional — add only when project stores tokens or secrets)
 
 # Async
-kotlinx-coroutines = "1.10.2"          # Coroutines core
+kotlinx-coroutines = "1.11.0"          # Coroutines core
 
 # Date/Time
-kotlinx-datetime = "0.7.1"             # Multiplatform date/time
+kotlinx-datetime = "0.8.0"             # Multiplatform date/time
 
 # Networking (optional — add only when project needs API calls)
-ktor = "3.4.2"                          # Ktor HTTP client
+ktor = "3.6.3"                          # Ktor HTTP client
 
 # Image loading (optional — add only when project loads images)
-coilCompose = "3.4.0"                   # Coil image loader for Compose
+coilCompose = "3.6.3"                   # Coil image loader for Compose
 
 # Serialization — version is tied to the Kotlin plugin, no separate version needed
 ```
@@ -64,6 +65,7 @@ koin-annotations = { module = "io.insert-koin:koin-annotations", version.ref = "
 # --- Local Storage (DataStore) ---
 datastore = { module = "androidx.datastore:datastore", version.ref = "datastore" }                       # Proto DataStore for typed/structured data
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" } # Preferences DataStore for simple key-value pairs
+ksafe = { module = "eu.anifantakis:ksafe", version.ref = "ksafe" }                                       # Encrypted storage for tokens and secrets — only add if project needs it
 
 # --- Async (Coroutines) ---
 kotlinx-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" } # Structured concurrency primitives

@@ -103,7 +103,7 @@ Claude suggests these first; your own choice or an existing project always wins.
 | `android-data-layer` | Data sources, repositories, DTOs, mappers, Room, Ktor HttpClient, token storage and offline-first. |
 | `android-di-koin` | Koin modules per layer, ViewModel injection and `koinViewModel()`. |
 | `android-error-handling` | Typed `Result<T, E>` wrapper, `DataError`, `EmptyResult` and helpers (`map`, `onSuccess`, `onFailure`). |
-| `android-testing` | ViewModel and Compose UI tests with JUnit5, Turbine, AssertK and fakes. Only used when tests are asked for. |
+| `android-testing` | ViewModel and Compose UI tests with kotlin.test, Turbine, AssertK and fakes. Only used when tests are asked for. |
 
 ### android - Android tooling, migrations and Play Store
 

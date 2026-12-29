@@ -60,7 +60,7 @@ Read `examples/package-layout.md` when creating new packages or deciding exact p
 | Feature-specific ViewModel / screen | `<feature>/presentation/` |
 | Shared database (Room @Database, DAOs) | `datasource/database/` |
 | Shared networking (HttpClient, API calls) | `datasource/network/` |
-| Shared preferences (DataStore, tokens) | `datasource/preferences/` |
+| Shared preferences (DataStore, tokens in KSafe) | `datasource/preferences/` |
 | Reusable UI components | `sharedUi/` |
 | Shared utilities (UiText, formatters) | `utilities/` |
 | Koin module definitions | `di/` |

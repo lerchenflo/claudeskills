@@ -81,7 +81,7 @@ Up to 4 questions:
 1. **Error handling** — "Set up the typed Result wrapper + DataError pattern? (Recommended if you have network or DB calls)"
 2. **Image loading** — "Will this project load images from network or local storage? (Coil)"
 3. **Initial features** — "Name 0-3 features to scaffold (e.g., auth/login, settings, main list)"
-4. **Testing** — "Set up testing infrastructure? (JUnit5, Turbine, AssertK)"
+4. **Testing** — "Set up testing infrastructure? (kotlin.test, Turbine, AssertK)"
 
 ### Conditional Follow-ups
 

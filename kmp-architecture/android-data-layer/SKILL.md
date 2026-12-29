@@ -67,7 +67,7 @@ Full code examples live in `examples/`. Read the matching file before writing co
 
 ## Token Storage
 
-Store tokens in DataStore (in `core:data` or a dedicated `:core:auth` / `:feature:auth:data` module). The Ktor `Auth` plugin reads/writes tokens and handles 401 refresh automatically.
+Store tokens encrypted with KSafe, never in plain DataStore (in `core:data` or a dedicated `:core:auth` / `:feature:auth:data` module). The Ktor `Auth` plugin reads/writes tokens and handles 401 refresh automatically.
 
 ## Room
 
