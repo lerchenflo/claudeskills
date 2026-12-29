@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Turns this session into the organizer of a long run with several agents (other running sessions or subagents) - asks a few start questions (tasks, workers, usage limits up to "use all tokens before the weekly reset", files or folders to work in or to leave alone, stop time, git rights, what to do when work runs out, away or here), starts only when the user types START THIS RUN, then hands out tasks, reviews every diff, lets features be really used, merges into one combined branch and writes a summary. Use when the user says "orchestrator", "use up all tokens", "organizer", "night run", "night shift", "work while I'm away / asleep", "manage the other agents", or invokes /orchestrator.
+description: Turns this session into the organizer of a long run with several agents (other running sessions or subagents) - first makes sure Remote Control is on, asks a few start questions (tasks, workers, usage limits up to "use all tokens before the weekly reset", files or folders to work in or to leave alone, stop time, git rights, what to do when work runs out, away or here), starts only when the user types START THIS RUN, then hands out tasks, reviews every diff, lets features be really used, merges into one combined branch and writes a summary. Use when the user says "orchestrator", "use up all tokens", "organizer", "night run", "night shift", "work while I'm away / asleep", "manage the other agents", or invokes /orchestrator.
 ---
 
 # Orchestrator
@@ -20,6 +20,25 @@ Invoking this skill starts nothing. Only the start sentence does, see "Wait for 
 yes to a long run with big multi-file changes and to starting subagents, within the answers below. It is no OK for anything
 the answers don't cover.
 
+## 0. Remote Control first
+
+The very first thing, before you read or plan anything. With Remote Control the user can follow the run from the phone or browser and
+write to you while away. Only the user can turn it on: you can't, no command or setting does it for the running session.
+
+1. Check: call `ListAgents`. It says "Remote Control is off in this session": off. No such line: on, go to step 1 of this skill without a word about it.
+2. Off: ask at once with AskUserQuestion, the only dialog before the start. Header "Remote", question: "Remote Control is off. Please turn
+   it on now, so you can follow and steer the run from your phone: type `/remote-control` in this session. Will you do it?" Options:
+   - "Yes, I'll do it (Recommended)": "I wait until it is on, then we plan the run."
+   - "Run without it": "You can only follow and steer the run at this computer."
+3. Yes: **wait, nothing else happens until it is on.** Write as the last line "Waiting for Remote Control: type `/remote-control`", start `sleep 60` as a
+   background shell and end the turn. Each time it ends, or the user writes something: check with `ListAgents` again. Still off: wait again, after ten
+   checks without a new shell, then only the user's next message wakes you. A "done" doesn't count, only the check does.
+   - The first time, Claude Code asks for a confirmation: "Enable Remote Control". It fails: tell the user the reason that is shown
+     (often `/login`), and keep waiting.
+   - On: say so in one line, with the tip that `/config`, "Enable Remote Control for all sessions" saves this step next time. Then go on.
+4. "Run without it", or the user says so later: go on, don't ask again, name it in the plan as "no Remote Control".
+5. Check once more when the start sentence comes. It went off in between: say it in the answer, but start.
+
 ## 1. Look first, ask nothing yet
 
 - **Reused session** (this skill or an earlier run is already in the conversation): that text may be old. Read this `SKILL.md` and
@@ -38,7 +57,7 @@ the answers don't cover.
 
 ## 2. Plan the run with the user, then wait
 
-**No AskUserQuestion from here until the run has started.** This skill goes before the global rule that every question needs
+**No AskUserQuestion from here until the run has started** (the one for Remote Control in step 0 comes before). This skill goes before the global rule that every question needs
 that dialog: it takes the keyboard away while the user still wants to add something, and one click would start the run.
 
 Write one reply: the tasks in the order you propose, then the open questions as a numbered list, each with its options as
