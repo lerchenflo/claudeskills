@@ -1,8 +1,7 @@
 ---
 name: android-project-init
 description: |
-  Interactive project initialization wizard for Kotlin Multiplatform / Compose Multiplatform projects. Bootstraps all infrastructure (dependencies, modules, navigation, networking, database, preferences, DI, error handling) after the IDE wizard creates a bare KMP project. Use this skill whenever setting up a new project's infrastructure, bootstrapping a KMP project, or configuring the initial architecture. Trigger on phrases like "initialize project", "bootstrap project", "set up new project", "init project", "project init", "scaffold infrastructure", "new KMP project setup", "set up from scratch", or "configure new project".
-disable-model-invocation: true
+  Interactive project initialization wizard for Kotlin Multiplatform / Compose Multiplatform projects. Bootstraps all infrastructure (dependencies, modules, navigation, networking, database, preferences, DI, error handling) after the IDE wizard creates a bare KMP project. Use this skill whenever setting up a new project's infrastructure, bootstrapping a KMP project, or configuring the initial architecture. Trigger on phrases like "initialize project", "bootstrap project", "set up new project", "init project", "project init", "scaffold infrastructure", "new KMP project setup", "set up from scratch", "create a new app", "start a new app", or "configure new project".
 ---
 
 # KMP Project Initialization Wizard
@@ -13,7 +12,7 @@ This skill runs an interactive interview that bootstraps all infrastructure for 
 
 ## Recommended Defaults
 
-Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins.
+Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins. Nobody there to ask (unattended run, subagent, "decide yourself"): take the recommended one for everything the task needs, and list these choices in the report.
 
 | Need | Recommended |
 |---|---|
@@ -52,7 +51,25 @@ Use detected values as defaults. Do not ask for information you can read.
 
 ---
 
+## Quick Mode: Take All Defaults
+
+Use it when the user picks it (first question of Step 2), asked for the defaults, or nobody is there to answer.
+
+1. Ask only what is missing: app name and package, what the app does in one sentence, first features. Nobody there: take them from the task and the Gradle files, never invent features.
+2. Everything else comes from "Recommended Defaults" above and in the specialized skills. No Round 2, Round 3 or follow-up questions.
+3. Only build in what the app needs, judged by its description:
+
+| Always | Only if needed | Only when asked for |
+|---|---|---|
+| Module structure, Koin, Navigation 3, error handling, DataStore | Ktor (server or API), Room (app keeps data), KSafe (tokens or secrets), Coil (images), WebSockets (live updates) | Tests |
+
+4. Step 3 stays: show the plan and wait for the OK. Nobody there: go on without it, and list every choice with a short reason in the report.
+
+---
+
 ## Step 2: Interview
+
+First question, together with Round 1: "Take all recommended defaults, or decide each point?" Options: "All defaults (Recommended)" (go on with Quick Mode), "Decide each point" (all rounds below).
 
 Ask questions using `AskUserQuestion`. Batch up to 4 questions per call. Skip questions where the answer was auto-detected (just confirm). Skip follow-ups for infrastructure the user declined.
 
@@ -95,7 +112,7 @@ Only ask these if the user's prior answers require more detail:
 
 ## Step 3: Present the Plan
 
-After all questions, present the structured plan from `examples/plan-template.md` for approval. Wait for explicit approval before generating any code.
+After all questions, present the structured plan from `examples/plan-template.md` for approval. Wait for explicit approval before generating any code (only exception: Quick Mode with nobody there).
 
 ---
 
@@ -199,7 +216,7 @@ After all code is generated, **always** tell the user:
 
 ## Rules
 
-- **Never assume** — if something is ambiguous, ask. The interview exists to prevent assumptions.
+- **Never assume** — if something is ambiguous, ask. The interview exists to prevent assumptions. Quick Mode: the recommended defaults are the answer.
 - **Batch questions** — use AskUserQuestion with up to 4 questions per call. Never ask one question at a time when you can batch.
 - **Detect before asking** — read Gradle files first. Only ask for what you cannot detect.
 - **Respect existing code** — if infrastructure already exists in the project, ask the user if they want to keep or replace it.

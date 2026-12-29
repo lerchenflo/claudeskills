@@ -12,7 +12,7 @@ A generic, typed `Result<T, E>` that works across all layers — data, domain, p
 
 ## Recommended Defaults
 
-Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins.
+Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins. Nobody there to ask (unattended run, subagent, "decide yourself"): take the recommended one for everything the task needs, and list these choices in the report.
 
 | Need | Recommended |
 |---|---|
