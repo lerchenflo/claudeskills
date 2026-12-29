@@ -98,6 +98,13 @@ After Merge or Override, show the user the resulting diff.
 ## Scheduled start
 - "Start at 14:40" etc.: one-shot `CronCreate` (local time) with full task as prompt, never sleep/poll. Tell user the time; job lives only while session is open.
 
+## Decisions and skills
+- User is there: user decides. A skill's recommended default is a suggestion: ask every open choice as its own question, with reason and when another choice is better; never pick silently, never bundle as "take all defaults". User is away ("build me this", unattended run): take the defaults, list them in the report.
+- Log every user decision (structure, data, UI, way of working, correction of your code) in the same turn, without asking: one line in `~/.claude/decision-log.md`, `- date · project · decision (why)`; create the file if missing. Already there: count up (x2). Never your own choices, never private data.
+- Decision goes against a skill: ask at once (AskUserQuestion), before going on. Say what the skill wants and why, and what the other way costs. Options: "Only here" (exception for this project), "Change the skill", "Do it the skill's way". One question, no second confirmation.
+  - Only here: mark the log line `[only here: skill]`, never ask again for this in the project.
+  - Change the skill: update it (see "Skills"), mark the line `[in skill: name]`.
+
 ## Skills
 - Live in `~/.claude/skills/`, synced via public repo `lerchenflo/claudeskills` (clone `~/.claude/skills-repo`, layout `<group>/<skill>/`). Skip `synced/`.
 - After creating/changing a skill: copy folder to its repo group (new: pick group, add to README list), `git pull --rebase`, commit, push. Then run `bash ~/.claude/skills/claude-setup/local-only-skills.sh`; ask (multiSelect) which listed skills to upload; names kept local go to `~/.claude/state/skills-local-only`.

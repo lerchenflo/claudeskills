@@ -10,7 +10,11 @@ description: |
 
 ## Recommended Defaults
 
-Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins. Nobody there to ask (unattended run, subagent, "decide yourself"): take the recommended one for everything the task needs, and list these choices in the report.
+Recommendations, not rules. What the user or the existing project already chose wins and is not asked again.
+
+- **User is there:** the user decides. Ask about every open choice the task needs, never pick silently and never offer "all defaults" as one click. Recommended option first, marked "(Recommended)", with the reason and when another choice is the better one.
+- **User wants it differently:** ask once if they really want it this way and say what it costs. There are good exceptions, so a yes counts and is not questioned again.
+- **User is away** (said so, unattended run, subagent): take the recommended one for everything the task needs, and list these choices in the report.
 
 | Need | Recommended |
 |---|---|

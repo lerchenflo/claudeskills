@@ -12,7 +12,11 @@ This skill runs an interactive interview that bootstraps all infrastructure for 
 
 ## Recommended Defaults
 
-Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins. Nobody there to ask (unattended run, subagent, "decide yourself"): take the recommended one for everything the task needs, and list these choices in the report.
+Recommendations, not rules. What the user or the existing project already chose wins and is not asked again.
+
+- **User is there:** the user decides. Ask about every open choice the task needs, never pick silently and never offer "all defaults" as one click. Recommended option first, marked "(Recommended)", with the reason and when another choice is the better one.
+- **User wants it differently:** ask once if they really want it this way and say what it costs. There are good exceptions, so a yes counts and is not questioned again.
+- **User is away** (said so, unattended run, subagent): take the recommended one for everything the task needs, and list these choices in the report.
 
 | Need | Recommended |
 |---|---|
@@ -51,11 +55,11 @@ Use detected values as defaults. Do not ask for information you can read.
 
 ---
 
-## Quick Mode: Take All Defaults
+## Away Mode: Take the Defaults
 
-Use it when the user picks it (first question of Step 2), asked for the defaults, or nobody is there to answer.
+Only when the user is away and gave the job ("build me this project", unattended run). User is there: skip this part and do the interview, never offer this mode as a shortcut.
 
-1. Ask only what is missing: app name and package, what the app does in one sentence, first features. Nobody there: take them from the task and the Gradle files, never invent features.
+1. Take name, package, purpose and features from the task and the Gradle files. Never invent features.
 2. Everything else comes from "Recommended Defaults" above and in the specialized skills. No Round 2, Round 3 or follow-up questions.
 3. Only build in what the app needs, judged by its description:
 
@@ -63,13 +67,13 @@ Use it when the user picks it (first question of Step 2), asked for the defaults
 |---|---|---|
 | Module structure, Koin, Navigation 3, error handling, DataStore | Ktor (server or API), Room (app keeps data), KSafe (tokens or secrets), Coil (images), WebSockets (live updates) | Tests |
 
-4. Step 3 stays: show the plan and wait for the OK. Nobody there: go on without it, and list every choice with a short reason in the report.
+4. Go on without the OK of Step 3, and list every choice with a short reason in the report, so the user can change it later.
 
 ---
 
 ## Step 2: Interview
 
-First question, together with Round 1: "Take all recommended defaults, or decide each point?" Options: "All defaults (Recommended)" (go on with Quick Mode), "Decide each point" (all rounds below).
+The user decides every point. Each option says in simple words what it means for this app, so it is a real choice and not something to click through.
 
 Ask questions using `AskUserQuestion`. Batch up to 4 questions per call. Skip questions where the answer was auto-detected (just confirm). Skip follow-ups for infrastructure the user declined.
 
@@ -112,7 +116,7 @@ Only ask these if the user's prior answers require more detail:
 
 ## Step 3: Present the Plan
 
-After all questions, present the structured plan from `examples/plan-template.md` for approval. Wait for explicit approval before generating any code (only exception: Quick Mode with nobody there).
+After all questions, present the structured plan from `examples/plan-template.md` for approval. Wait for explicit approval before generating any code (only exception: Away Mode).
 
 ---
 
@@ -216,7 +220,7 @@ After all code is generated, **always** tell the user:
 
 ## Rules
 
-- **Never assume** — if something is ambiguous, ask. The interview exists to prevent assumptions. Quick Mode: the recommended defaults are the answer.
+- **Never assume** — if something is ambiguous, ask. The interview exists to prevent assumptions. Away Mode: the recommended defaults are the answer.
 - **Batch questions** — use AskUserQuestion with up to 4 questions per call. Never ask one question at a time when you can batch.
 - **Detect before asking** — read Gradle files first. Only ask for what you cannot detect.
 - **Respect existing code** — if infrastructure already exists in the project, ask the user if they want to keep or replace it.

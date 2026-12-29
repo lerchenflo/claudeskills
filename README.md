@@ -90,11 +90,12 @@ Skills are grouped into folders here, but Claude Code expects them flat. Copy a 
 Based on skills by Philipp Lackner, changed a bit.
 
 Every skill here starts with a short "Recommended Defaults" table (for example Room for the database).
-Claude suggests these first; your own choice or an existing project always wins.
+Claude suggests these first and asks you about each one; your own choice or an existing project always wins.
+Only when you are away it takes the defaults by itself and lists them in its report.
 
 | Skill | What it does |
 |-------|--------------|
-| `android-project-init` | Wizard that bootstraps a fresh KMP / Compose Multiplatform project: dependencies, modules, navigation, networking, database, preferences, DI, error handling. Interview, or a quick mode that takes all recommended defaults. |
+| `android-project-init` | Wizard that bootstraps a fresh KMP / Compose Multiplatform project: dependencies, modules, navigation, networking, database, preferences, DI, error handling. Interviews you about every decision; only when you are away it takes the recommended defaults. |
 | `android-module-structure` | Module layout, dependency rules and package organization: decides where new code lives. |
 | `android-dependency-setup` | Version catalog (`libs.versions.toml`), KSP wiring and dependency bundles. |
 | `android-presentation-mvi` | MVI presentation layer: State, Action, Event, ViewModel, Root/Screen composable split, UiText, SavedStateHandle. |

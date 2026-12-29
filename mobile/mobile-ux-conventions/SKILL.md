@@ -5,7 +5,7 @@ description: Mobile UX rules from Material 3, Apple HIG and WCAG - dialog button
 
 # Mobile UX conventions
 
-Every rule below comes from an official guideline; the source tag after each rule says where. Android and iOS agree on most of them. Where they differ, both are listed so the app can follow the platform it runs on, or pick one consistently for a cross-platform UI.
+Every rule below comes from an official guideline (except section 13, house rules); the source tag after each rule says where. Android and iOS agree on most of them. Where they differ, both are listed so the app can follow the platform it runs on, or pick one consistently for a cross-platform UI.
 
 Apply the rules while writing UI, not as an afterthought. When reviewing existing UI, report each violation with the rule it breaks, its source, and the concrete fix.
 
@@ -66,6 +66,13 @@ Rules for this topic: `references/motion.md`
 
 Rules for this topic: `references/bottom-navigation-tab-bars.md`
 
+## 13. House rules
+
+Preferences of the skill's owner, not from a guideline.
+
+- **Works without explanation.** Few steps, plain words, sensible defaults. Extras are visible but never required.
+- **A refused permission is no dead end.** Ask for the permission the feature needs, but keep a working way for people who refuse it (for example a file picker instead of full gallery access).
+
 ## Review checklist
 
 1. Dialogs: confirming action trailing / on top, Cancel leading / bottom, verb labels, specific title, action count within limits, only for critical decisions?
@@ -80,3 +87,4 @@ Rules for this topic: `references/bottom-navigation-tab-bars.md`
 10. List rows follow anatomy, swipe has an alternative?
 11. Motion within token durations, interruptible, reduce-motion respected?
 12. Tab bar 3-5 labeled tabs, navigation only, never hidden or disabled, state preserved per tab?
+13. Understandable without explanation, extras optional, still usable after a refused permission?

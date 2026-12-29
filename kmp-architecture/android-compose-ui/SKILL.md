@@ -8,7 +8,11 @@ description: |
 
 ## Recommended Defaults
 
-Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins. Nobody there to ask (unattended run, subagent, "decide yourself"): take the recommended one for everything the task needs, and list these choices in the report.
+Recommendations, not rules. What the user or the existing project already chose wins and is not asked again.
+
+- **User is there:** the user decides. Ask about every open choice the task needs, never pick silently and never offer "all defaults" as one click. Recommended option first, marked "(Recommended)", with the reason and when another choice is the better one.
+- **User wants it differently:** ask once if they really want it this way and say what it costs. There are good exceptions, so a yes counts and is not questioned again.
+- **User is away** (said so, unattended run, subagent): take the recommended one for everything the task needs, and list these choices in the report.
 
 | Need | Recommended |
 |---|---|
@@ -78,10 +82,17 @@ Full code examples live in `examples/`. Read the matching file before writing co
 
 - Slot APIs (`@Composable` lambda parameters) for design system components with flexible content areas.
 - Feature-level composables prefer typed parameters over slots.
+- Build the whole app from a small set of shared components (about 10 to 15), with one button component used everywhere instead of plain Material buttons.
+- A second screen needs something similar: first move the existing piece to the shared components, then use it in both places. Never build a second version.
+
+### Colors
+
+- Text and icons must be readable on their background in every theme of the app: 4.5:1 for text, 3:1 for large text and icons.
+- Always use matching pairs (`primaryContainer` + `onPrimaryContainer`); `contentColorFor(...)` finds the partner of a theme color. Never mix roles of different pairs, never hardcode a color.
 
 ### Previews
 
-- Every Screen composable gets at least one meaningful `@Preview` with realistic state, wrapped in the app theme. Add it automatically for MVI Screens — never wait to be asked (see **android-presentation-mvi**).
+- Every new composable gets a `@Preview` with realistic state, wrapped in the app theme, not only Screens: private, at the bottom of the same file, one per state worth seeing (normal, loading, error). Add it automatically — never wait to be asked (Screens: see **android-presentation-mvi**).
 
 ### Accessibility
 
@@ -100,5 +111,7 @@ Full code examples live in `examples/`. Read the matching file before writing co
 - [ ] `@Stable` only where unstable fields exist
 - [ ] Lazy items keyed where a unique id is obvious
 - [ ] Animations run below the recomposition layer
-- [ ] Preview present with realistic data, wrapped in app theme
+- [ ] Preview for every new composable, one per state worth seeing, realistic data, app theme
+- [ ] Shared component reused or extended instead of a second version
+- [ ] Text and icon colors are a matching pair, readable in every theme
 - [ ] `contentDescription` set (resource string or `null`)

@@ -8,7 +8,11 @@ description: |
 
 ## Recommended Defaults
 
-Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins. Nobody there to ask (unattended run, subagent, "decide yourself"): take the recommended one for everything the task needs, and list these choices in the report.
+Recommendations, not rules. What the user or the existing project already chose wins and is not asked again.
+
+- **User is there:** the user decides. Ask about every open choice the task needs, never pick silently and never offer "all defaults" as one click. Recommended option first, marked "(Recommended)", with the reason and when another choice is the better one.
+- **User wants it differently:** ask once if they really want it this way and say what it costs. There are good exceptions, so a yes counts and is not questioned again.
+- **User is away** (said so, unattended run, subagent): take the recommended one for everything the task needs, and list these choices in the report.
 
 | Need | Recommended |
 |---|---|
@@ -72,7 +76,14 @@ Store tokens encrypted with KSafe, never in plain DataStore (in `core:data` or a
 ## Room
 
 - Every read query in two forms: one-shot suspend (`getById`) + reactive Flow (`getByIdAsFlow`). Writes (`@Insert`/`@Update`/`@Delete`) are suspend-only.
-- Migrations: prefer auto-migrations; ask the user before heavy manual migrations (or dropping the DB).
+- Migrations: from the first released version on, every version bump gets one. Prefer auto-migrations, write a manual `Migration` when the change is too complex for them.
+- `fallbackToDestructiveMigration` is only a safety net, never the plan: with it, a forgotten migration wipes all local data without any error.
+
+## Files and Media
+
+- Store file names in the database, never absolute paths; build the path when reading. The app folder can move (iOS after an update), then stored paths point to nothing.
+- Files leave the device together with the data they belong to, no stray files.
+- Never download what is already on the device. Big downloads run by themselves only on Wi-Fi, else on a tap.
 
 ## Offline-First (when applicable)
 
@@ -95,6 +106,15 @@ This pattern is optional — apply it when the project requires offline support.
 | Mapper | extension fun on source type | `fun NoteDto.toNote()` |
 | DAO one-shot query | `<action><By…>` | `getById`, `getAll`, `getByPassengerId` |
 | DAO reactive query | `<action><By…>AsFlow` | `getByIdAsFlow`, `getAllAsFlow` |
+
+---
+
+## Checklist: Adding a New Stored Field
+
+- [ ] Room entity, both entity mappers, DTO mapper, `TypeConverter` for a new type
+- [ ] Database version raised, with a migration
+- [ ] New schema JSON committed
+- [ ] Old rows only get the default value: decide whether they must be loaded from the server again
 
 ---
 

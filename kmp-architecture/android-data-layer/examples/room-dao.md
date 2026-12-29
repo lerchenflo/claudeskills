@@ -47,7 +47,7 @@ interface NoteDao {
 
 ## Migrations
 
-Prefer `@Database(autoMigrations = [AutoMigration(from = 1, to = 2)])`. Use manual `Migration` objects when the schema change is too complex for auto-migration. Before using a heavy manual migration, ask the user if they want to do so or drop the database.
+Prefer `@Database(autoMigrations = [AutoMigration(from = 1, to = 2)])`. Use manual `Migration` objects when the schema change is too complex for auto-migration. From the first released version on, every version bump gets a migration; dropping the database is only a safety net.
 
 ```kotlin
 // Auto-migration — preferred

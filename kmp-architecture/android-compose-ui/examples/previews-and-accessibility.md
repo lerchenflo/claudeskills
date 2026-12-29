@@ -2,7 +2,7 @@
 
 ## Previews
 
-Every Screen composable should have at least one meaningful `@Preview` that shows a realistic state:
+Every new composable gets a `@Preview` that shows a realistic state, one per state worth seeing. Example for a Screen:
 
 ```kotlin
 @Preview
