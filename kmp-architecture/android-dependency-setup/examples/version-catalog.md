@@ -75,7 +75,8 @@ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.
 
 # --- Networking (Ktor) — only add if project needs network calls ---
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }                                 # Ktor HTTP client core API
-ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }                             # OkHttp engine (Android)
+ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }                             # OkHttp engine (Android + Desktop)
+ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }                             # Darwin engine (iOS)
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }   # Auto JSON serialization of request/response bodies
 ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "ktor" }                           # HTTP request/response logging for debugging
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }   # KotlinX Serialization adapter for content negotiation
@@ -114,10 +115,10 @@ datastore = [
     "datastore-preferences",
 ]
 
-# Networking — full Ktor client stack (only add when networking is needed)
+# Networking — shared Ktor client stack (only add when networking is needed)
+# No engine in here: OkHttp does not exist for iOS, engines go into the platform source sets (see ksp-and-gradle.md)
 ktor = [
     "ktor-client-core",
-    "ktor-client-okhttp",
     "ktor-client-content-negotiation",
     "ktor-client-auth",
     "ktor-client-logging",
