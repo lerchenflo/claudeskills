@@ -8,6 +8,19 @@ description: |
 
 # Android / KMP Testing
 
+## Recommended Defaults
+
+Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins.
+
+| Need | Recommended |
+|---|---|
+| Test framework (KMP) | `kotlin.test` in `commonTest`, because JUnit5 does not run on iOS; JUnit5 for JVM or Android only code |
+| Assertions / flows | AssertK / Turbine |
+| Network | Ktor `MockEngine` with the app's own client factory |
+| Database | Real in-memory Room with `BundledSQLiteDriver` |
+
+---
+
 ## Stack
 
 | Concern | Library |

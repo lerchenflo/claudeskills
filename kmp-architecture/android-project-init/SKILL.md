@@ -11,6 +11,26 @@ This skill runs an interactive interview that bootstraps all infrastructure for 
 
 ---
 
+## Recommended Defaults
+
+Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins.
+
+| Need | Recommended |
+|---|---|
+| Platforms | Android, iOS (`iosArm64` + `iosSimulatorArm64`), Desktop (`jvm`) |
+| Module strategy | Two modules (`:composeApp` shared, `:androidApp` entry point), features as packages |
+| SDK / JVM | minSdk 29, latest stable compile and target SDK, JVM toolchain 25 |
+| Navigation | Navigation 3 with type-safe routes |
+| Networking | Ktor Client; separate clients with and without login, WebSockets only for live updates |
+| Database | Room + bundled SQLite |
+| Preferences / secrets | DataStore / KSafe (encrypted) |
+| DI | Koin |
+| Error handling | Typed `Result` + `DataError` + `UiText`, as soon as there is network or a database |
+| Images | Coil 3 |
+| Tests (only if wanted) | `kotlin.test`, Turbine, AssertK, Ktor `MockEngine` |
+
+---
+
 ## Examples
 
 | Topic | File |

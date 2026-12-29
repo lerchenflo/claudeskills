@@ -6,6 +6,19 @@ description: |
 
 # Android / KMP Dependency Injection (Koin)
 
+## Recommended Defaults
+
+Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins.
+
+| Need | Recommended |
+|---|---|
+| DI library | Koin |
+| Definitions | Koin DSL (`singleOf`, `viewModelOf`), not annotations |
+| Platform parts | Own platform modules for database builder, HTTP engine, DataStore and KSafe |
+| Several `HttpClient`s | `named(...)` qualifiers with an enum |
+
+---
+
 ## Principles
 
 - **Two shared modules**: one `datasourceModule` for all data-layer singletons (DB, DAOs, repositories, preferences) and one `presentationModule` for all ViewModels. Plus one platform-specific module per platform.

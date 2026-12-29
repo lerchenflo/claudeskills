@@ -6,6 +6,19 @@ description: |
 
 # KMP Navigation (Navigation 3)
 
+## Recommended Defaults
+
+Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins.
+
+| Need | Recommended |
+|---|---|
+| Library (KMP) | Navigation 3, JetBrains artifacts (`navigation3-ui` + `lifecycle-viewmodel-navigation3`) |
+| Bottom tabs | One backstack per tab |
+| Entry decorators | Saveable state holder + ViewModel store, so state and ViewModels live as long as their entry |
+| Dialogs / bottom sheets as routes | Scene strategies (`DialogSceneStrategy`, own one for sheets) |
+
+---
+
 ## Principles
 
 - **Type-safe navigation** with `@Serializable` route objects implementing `NavKey`.

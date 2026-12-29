@@ -10,6 +10,19 @@ A generic, typed `Result<T, E>` that works across all layers — data, domain, p
 
 ---
 
+## Recommended Defaults
+
+Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins.
+
+| Need | Recommended |
+|---|---|
+| Expected failures | Typed `Result<T, E>`, no exceptions across layers |
+| Network and database errors | One shared `DataError` |
+| Network calls | One safe call helper that every remote data source uses |
+| Error texts | `UiText` with string resources |
+
+---
+
 ## Examples
 
 Full code lives in `examples/`. Read the matching file before writing code for that topic:

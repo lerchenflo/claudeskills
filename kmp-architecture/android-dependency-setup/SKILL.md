@@ -6,6 +6,32 @@ description: |
 
 # Android Dependency Setup
 
+## Recommended Defaults
+
+Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins.
+
+| Need | Recommended |
+|---|---|
+| Database | Room + `sqlite-bundled`, via KSP |
+| Networking | Ktor Client: OkHttp engine on Android and Desktop, Darwin on iOS |
+| JSON | KotlinX Serialization |
+| DI | Koin |
+| Settings / secrets | DataStore Preferences / KSafe (encrypted) |
+| Navigation | Navigation 3, JetBrains artifacts (`org.jetbrains.androidx.navigation3`) |
+| Images | Coil 3 (`coil-compose` + `coil-network-ktor3`) |
+| Date and time | KotlinX Datetime |
+| UI | Material 3 + `material3-adaptive` |
+| Compose versions (KMP) | Only from Compose Multiplatform, no Compose BOM; take `material3`, adaptive, navigation3 and lifecycle versions from the same CMP release notes (a mix can crash iOS at runtime) |
+| Image picker | ImagePickerKMP |
+| Map | MapLibre Compose |
+| Markdown | `multiplatform-markdown-renderer-m3` |
+| Drag to reorder / swipe actions | `sh.calvin.reorderable` / `swipeable-kmp` |
+| Encryption | `cryptography-kotlin` (`cryptography-provider-optimal`) |
+| Push / background work (Android) | Firebase Cloud Messaging / WorkManager |
+| Onboarding tour | `kmp-taptarget` |
+
+---
+
 ## Core Philosophy
 
 - **Version catalog only** — all versions and dependency coordinates live in `libs.versions.toml`. Zero hardcoded versions in build files.

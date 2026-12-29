@@ -89,6 +89,9 @@ Skills are grouped into folders here, but Claude Code expects them flat. Copy a 
 
 Based on skills by Philipp Lackner, changed a bit.
 
+Every skill here starts with a short "Recommended Defaults" table (for example Room for the database).
+Claude suggests these first; your own choice or an existing project always wins.
+
 | Skill | What it does |
 |-------|--------------|
 | `android-project-init` | Wizard that bootstraps a fresh KMP / Compose Multiplatform project: dependencies, modules, navigation, networking, database, preferences, DI, error handling. |

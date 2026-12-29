@@ -6,6 +6,21 @@ description: |
 
 # Android / KMP Compose UI Patterns
 
+## Recommended Defaults
+
+Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins.
+
+| Need | Recommended |
+|---|---|
+| UI toolkit | Compose Multiplatform, UI shared by all platforms |
+| Design system | Material 3, light and dark theme, colors only from `MaterialTheme.colorScheme` |
+| Images | Coil 3 |
+| Texts and images in the app | Compose resources (`components-resources`) |
+| Tablet / desktop layouts | `material3-adaptive` window size classes |
+| Shared components | One `sharedUi/` package; reuse before building a new one |
+
+---
+
 ## Core Principle
 
 The UI is dumb. Composables render state and forward user actions — nothing more. All state lives in the ViewModel. All logic lives in the ViewModel, domain, or data layer. Compose code should contain zero business logic, zero data transformation, and minimal side effects.

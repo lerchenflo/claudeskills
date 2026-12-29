@@ -5,6 +5,19 @@ description: Module layout, dependency rules, and package organization for KMP p
 
 # KMP Module & Package Structure
 
+## Recommended Defaults
+
+Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins.
+
+| Need | Recommended |
+|---|---|
+| Modules | Two modules (`:composeApp`, `:androidApp`), no module per feature |
+| Features | One package each with `domain/`, `data/`, `presentation/` |
+| Data sources | `data/local/` and `data/remote/` inside the feature |
+| Libraries | See "Key Libraries" below |
+
+---
+
 ## Core Philosophy
 
 - **Two-module KMP project**: one shared module (`:composeApp`) and one Android entry point (`:androidApp`). This is the default Compose Multiplatform architecture.

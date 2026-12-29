@@ -6,6 +6,19 @@ description: |
 
 # Android / KMP Presentation Layer (MVI)
 
+## Recommended Defaults
+
+Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins.
+
+| Need | Recommended |
+|---|---|
+| Pattern | MVI with one `StateFlow` state per screen |
+| ViewModel | Multiplatform `ViewModel` in `commonMain`, injected with `koinViewModel()` |
+| Reading state | `collectAsStateWithLifecycle()` |
+| Texts | Compose resources (`Res.string`) through `UiText` |
+
+---
+
 ## Overview
 
 Every screen has:

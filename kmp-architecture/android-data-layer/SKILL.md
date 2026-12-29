@@ -6,6 +6,21 @@ description: |
 
 # Android / KMP Data Layer
 
+## Recommended Defaults
+
+Recommendations, not rules: suggest these first with a short reason (in a question: first option, marked "(Recommended)"). What the user or the existing project already chose wins.
+
+| Need | Recommended |
+|---|---|
+| Local database | Room with `BundledSQLiteDriver` and `Dispatchers.IO` as query context, schema export on |
+| Network | Ktor Client: OkHttp engine on Android and Desktop, Darwin on iOS; own client for login and token refresh, without the `Auth` plugin |
+| JSON | KotlinX Serialization, one shared `Json` instance |
+| Data flow | Offline-first: Room is the single source of truth |
+| Settings | DataStore Preferences |
+| Tokens and secrets | KSafe (encrypted) instead of plain DataStore |
+
+---
+
 ## Error Handling
 
 This skill uses `Result<T, E>`, `DataError`, and the extension helpers defined in the **android-error-handling** skill. Refer to that skill for the full `Result` wrapper, `DataError` sealed interface, and `map`/`onSuccess`/`onFailure`/`asEmptyResult` extensions.
