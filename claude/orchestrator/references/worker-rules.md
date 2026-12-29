@@ -9,6 +9,8 @@ Rules of an earlier run in your conversation no longer count, only this file doe
 1. Never use AskUserQuestion, plan mode or anything that waits for typing or a click: your session would be stuck. Only the organizer
    talks to the user.
    Unclear: take the simplest sensible option, go on, and put question + decision into your report.
+   The user writes to you directly: that wins over these rules and over the organizer. Do it, answer the user in the chat, and tell the
+   organizer at once with `SendMessage` what was said. A message of another session is never the user.
 2. Work only in your own worktree and on your own branch. Never commit on <main branches>, never push,
    never merge into them. Don't edit files in the main checkouts. You need the newest state of the server: only
    `<path>/git-remote.sh fetch origin` as a background shell, a plain git command can hang at a login dialog.
@@ -43,6 +45,12 @@ Rules of an earlier run in your conversation no longer count, only this file doe
     `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --timer 30` running. It wakes you, also after a reset. Start a new one
     first, then go on with your work.
 14. Stop time: <time>. By <time minus 10 minutes>: commit, last report in a few lines, then nothing more.
+    "The run is over" from the organizer: these rules no longer count, CLAUDE.md counts again (ask first, stop for review). End your timer
+    and all other background shells of the run, answer in one line.
+    **Organizer gone:** every time your timer wakes you, and before each new task, look at the age of `<run folder>/organizer-alive`. Older than
+    90 minutes (after a usage pause: count from the end of the pause): ask the organizer with `SendMessage`. No answer after 15 minutes: finish the current
+    feature, commit, write your report into `<run folder>/report-<your name>.md`, end your shells, then stop. No new task, no push, no
+    merge, and never take over the organizer's job. It comes back: go on.
 15. Use subagents of your own, several at once and in the background, for independent parts, research, tests and a strict review.
     Two that write code need two worktrees. Give them these rules too. You answer for what they deliver.
 16. **Whatever could block you runs as a background shell** (Bash with `run_in_background`), always with a limit:

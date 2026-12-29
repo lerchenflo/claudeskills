@@ -31,6 +31,10 @@ the answers don't cover.
   through the git server, see "Workers on another device".
 - Usage: 5h and week with reset times (see the global CLAUDE.md, "Usage limits").
 - Answers of the last run: `~/.claude/state/orchestrator/<project folder name>.md`.
+- **Leftovers of earlier runs**, only look: `git worktree list` of every repo (also entries marked "prunable"), `run/*` branches, folders
+  `.scratch/run-*`, `usage-cap-hook.sh --status` (a run stop still set), timer and keep-awake shells (`pgrep -fl 'usage-cap-hook.sh --timer|keep-awake.sh'`).
+  Something there: list it in the plan, with what isn't merged or committed yet, and ask what may go. Another session can still be
+  using it, so delete only what the user names, never a worktree with uncommitted changes.
 
 ## 2. Plan the run with the user, then wait
 
@@ -154,7 +158,7 @@ in the foreground can't read a second message, and one that never opened `rules.
 >    signing, builds, tests, waiting for something. The shell may hang, you never do. Meanwhile write other code.
 > 3. Compile and test in batches: first write all code and tests of the feature, then compile once (only Android) and run only its tests
 >    once. Nothing after small changes, never the complete suite: that one is mine.
-> 4. Work only in <files or folders>, never in <list>. Own branch, no push.
+> 4. Work only in <files or folders>, never in <list>. Own branch, no push. The user writes to you directly: that wins, tell me at once.
 > 5. Full speed until a hook stops the tools. Never wrap up on your own because a limit is near.
 > Answer in one line: "contract accepted" and your permission mode. Then start with your task.
 
@@ -291,7 +295,21 @@ When the timer ends (every 20 minutes, from 85% usage on every 5):
 2. Every worker: new commits, log, still running? Finished or paused: next task at once. Nothing new for two checks: ask it,
    then look into it yourself. Stuck at a dialog or question: tell it to leave that and go on, or give the task to a new subagent.
 3. Is anybody without work, is a lane blocked (`queue.sh --status`), does the keep-awake shell run, how much time is left?
-4. One line into the log of `todo.md`. Nothing to do: end the turn, no long report.
+4. Sign of life: `date > <run folder>/organizer-alive`. By this file the workers see that you are still there. Write it for the first time before the contract goes out.
+5. Newest main branch into the combined branch, see "Main branch moves on".
+6. One line into the log of `todo.md`. Nothing to do: end the turn, no long report.
+
+### Main branch moves on
+
+Others (the user, another device) go on pushing during the run. The longer the combined branch waits, the bigger the conflicts.
+
+- About every hour, before every push and before the last check: `scripts/git-remote.sh -C <repo> fetch origin` in the background, then merge
+  `origin/<main branch>` into the combined branch. Nothing new: done. This changes only the combined branch, never the main branch.
+- New branches of workers start from the combined branch, so they get it by themselves. A worker whose files changed there gets a
+  message to merge the combined branch after its current feature, not in the middle of it.
+- Conflict: solve small ones yourself, else the worker that knows the code. Both sides stay working, never simply take one side. Unclear
+  which one counts: keep what is on the main branch, and name it in the summary.
+- These merges count as a changed branch: compile with the next batch, no test run of their own.
 
 ## 5. Loop until everything is done
 
@@ -322,6 +340,8 @@ Also:
 - Here: collect questions of the workers and write them as numbered text in the chat, with your choice for each. Never as a dialog, not
   you either: it would stop the run until somebody clicks. Go on with your choice at once, the user can correct it at any time.
 - The user writes in the middle of the run: that wins. Put it into `todo.md`, tell the workers concerned.
+- The user wrote to a worker directly: that wins too, the worker tells you. Put it into `todo.md`, change the plan, the contract and the tasks of
+  the others where needed. Never give the worker an order against it.
 
 ### Diff page
 
@@ -355,7 +375,10 @@ Only at the real end of the run, not at a 5h stop in between. It takes about 3% 
 4. Project files: finished items out of the to-do list, new findings in, changelog as the project wants it.
 5. Clean up only what this run created: the run stop (`usage-cap-hook.sh --run-stop off`; a weekly stop you changed ends by itself), the timers and the keep-awake
    shell, containers, emulators, worktrees, test pictures, and feature branches that are fully in the combined branch. Look before you delete.
-6. Tell the workers that the run is over.
+6. End the run in every session, one message to all: "The run is over. Its rules and your answers from it no longer count: from now on
+   CLAUDE.md counts again, so ask before you act, stop for review, use AskUserQuestion. End your timer and every other background
+   shell of the run. Start nothing new. Answer in one line: 'run ended', and what is not committed." No answer: name the session in the summary.
+   Then the same counts for you: after the summary you are a normal session again.
 7. Diff page of the combined branch against the branch it goes to, one per repo.
 8. `summary.md` in the run folder, and a short version in the chat:
    - the path of every diff page
