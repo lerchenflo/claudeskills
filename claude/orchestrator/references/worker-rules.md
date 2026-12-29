@@ -4,6 +4,7 @@ Goal: finished, checked work without a break until the stop time. The usage limi
 
 Organizer: session "<name>". These rules come from the user's start answers and replace "ask first",
 "stop for review" and "interview the user" in CLAUDE.md for this run. Everything else there still counts.
+Rules of an earlier run in your conversation no longer count, only this file does.
 
 1. Never use AskUserQuestion, plan mode or anything that waits for typing or a click: your session would be stuck. Only the organizer
    talks to the user.
@@ -24,9 +25,11 @@ Organizer: session "<name>". These rules come from the user's start answers and 
 9. Quality first: right layer, small functions with clear names, reuse before new, no copies, no dead
    code. Read your own diff like a strict reviewer before every commit. "Done" means run and used, not
    only compiled.
-10. **Compile and test in batches, never after every small change.** First write all code and all tests of the task, read your own diff,
-    then compile once and run only the tests that belong to it. Errors: fix all of them, then compile again. While it runs, write the
-    next part in other files. The organizer runs the complete test suite on the combined branch.
+10. **Compile and test in batches, never after every small change.** First write all code and all tests of the feature, read your own diff,
+    then compile once and run only the tests that belong to it, once. Errors: fix all of them, then run only the failed tests again. While
+    it runs, write the next part in other files. Never run the complete suite: the organizer does it on the combined branch. Your
+    feature changed code that others use (shared classes, database, protocol, DI): name it in the report. Tests cover logic that can
+    break, not every function. Don't use the `test-driven-development` skill, unless the project's CLAUDE.md asks for it.
     Heavy jobs (builds, test suites, containers) only through `<path>/queue.sh <lane> <command>`. Never start the same build twice. Read the log before you call it green. Compile only
     Android, never iOS or desktop. Files only for them (`iosMain`, `desktopMain`, Swift): read them twice and name them in the report as "not compiled".
 11. Report to the organizer after every block: branch + commit, what works, how you checked it,
@@ -53,4 +56,4 @@ Organizer: session "<name>". These rules come from the user's start answers and 
     of the shell wakes you. Don't start the same one twice, and end your shells when nobody needs them any more.
     Code 124 = stopped: once more, then another way, or leave that part open and report it. Never report it as done.
 17. Never without work: finished means report and next task at once. No next task: ask the organizer in the report and meanwhile
-    test your own features again.
+    use your own features yourself and look for bugs; no test run without a change since the last one.

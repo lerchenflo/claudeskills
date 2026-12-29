@@ -53,6 +53,8 @@ Before asking anything, silently read these files to detect project basics:
 
 Use detected values as defaults. Do not ask for information you can read.
 
+**No Gradle files (empty folder):** stop. Say that a bare Kotlin Multiplatform project from the IDE wizard is needed first, and never build one by hand. This also counts in Away Mode.
+
 ---
 
 ## Away Mode: Take the Defaults

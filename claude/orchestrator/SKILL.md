@@ -22,6 +22,8 @@ the answers don't cover.
 
 ## 1. Look first, ask nothing yet
 
+- **Reused session** (this skill or an earlier run is already in the conversation): that text may be old. Read this `SKILL.md` and
+  `references/worker-rules.md` from disk again. Only the new text counts, not the rules in the conversation. Answers come from the state file below.
 - Project rules: CLAUDE.md of every repo involved, the to-do list, plans in `docs/`.
 - `git status`, branch and unpushed commits of every repo. Open changes that aren't yours: ask
   about them at the start, never commit or stash them on your own.
@@ -52,7 +54,7 @@ If saved answers exist: show them as the settled part, and ask only for the task
 | Must not be touched besides that | branches, devices, emulators, apps, servers, data; offer what the project rules name (multi select) | everything the project rules protect |
 | Stop time | concrete times, "until everything is done", or none besides the usage limit | with "all" the weekly reset, else until everything is done |
 | Git rights | push the checked combined branch / merge into the main branch and push / local branches only | push the combined branch, no merge into the main branch |
-| When the work runs out | next open to-dos / test more / bug hunt with a report / own ideas / stop | next open to-dos that need no answer, then test everything again, then bug hunt; no stop before the stop time |
+| When the work runs out | next open to-dos / test more / bug hunt with a report / own ideas / stop | next open to-dos that need no answer, then one complete test run, then bug hunt; no stop before the stop time |
 | Away or here | away: nobody asks anything / here: only you ask, never the workers | away |
 
 Unclear tasks: ask about them in the same list, this is the last chance in an away run. A big feature without a
@@ -119,7 +121,7 @@ in a message of their own, after they have seen the plan.
 5. Combined branch `run/<date>` in its own worktree, from the newest main branch (or the branch the
    project works on). One branch + worktree per worker and feature, started from it.
 6. One device, emulator, port and test server name per worker, so nobody gets in another's way.
-7. Baseline: compile (only Android, see "Compile in batches, only Android") and tests once before the first change, in the
+7. Baseline: compile (only Android, see "Compile and test in batches, only Android") and tests once before the first change, in the
    background while the first tasks already go out, so later failures have an owner.
 8. **Keep the device awake, always in an away run:** `bash scripts/keep-awake.sh <hours>` (path of this
    skill) as a background shell of its own, for the time until the stop time plus one hour, 12 hours
@@ -145,11 +147,13 @@ Every session of the run gets it right after the start sentence, all at once, as
 in the foreground can't read a second message, and one that never opened `rules.md` doesn't know the rules. Send:
 
 > You are part of a run from now until <end>. I organize it: only I talk to the user, you talk only to me. These rules win over
-> "ask first" and "stop for review" in CLAUDE.md. Read all of them now: `<path>/rules.md`. The most important ones:
+> "ask first" and "stop for review" in CLAUDE.md, and they replace all rules of an earlier run. Read all of them now, from disk, also
+> if you know an older version: `<path>/rules.md`. The most important ones:
 > 1. Never AskUserQuestion, plan mode or anything else that waits for typing or a click. Unclear: decide, note it in your report.
 > 2. Everything that could block or takes longer than a minute runs as a background shell with a limit: git push and fetch, login,
 >    signing, builds, tests, waiting for something. The shell may hang, you never do. Meanwhile write other code.
-> 3. Compile and test in batches: first write all code and tests of the task, then compile once, only Android.
+> 3. Compile and test in batches: first write all code and tests of the feature, then compile once (only Android) and run only its tests
+>    once. Nothing after small changes, never the complete suite: that one is mine.
 > 4. Work only in <files or folders>, never in <list>. Own branch, no push.
 > 5. Full speed until a hook stops the tools. Never wrap up on your own because a limit is near.
 > Answer in one line: "contract accepted" and your permission mode. Then start with your task.
@@ -157,7 +161,7 @@ in the foreground can't read a second message, and one that never opened `rules.
 - No answer after 3 minutes: look into it, it probably waits at a permission question. Note who has accepted in `todo.md`.
 - A session that joins later gets it first too, subagents get `rules.md` from the one who starts them. After a restart or a
   compaction of a worker: send it again.
-- A worker breaks it (asks, waits in the foreground, compiles after every change): tell it at once which rule.
+- A worker breaks it (asks, waits in the foreground, compiles or tests after every change): tell it at once which rule.
 
 ### Usage
 
@@ -202,12 +206,23 @@ is stuck. This counts for you and every worker:
 - The same for whatever takes longer than about a minute, and for waiting on something that may never happen (a push, a server, a
   log line): one loop with an end condition and a limit in one background shell. Short commands stay in the foreground.
 
-### Compile in batches, only Android
+### Compile and test in batches, only Android
 
-- **Never compile or test after every small change.** A worker writes all code and all tests of its task first, reads its own diff,
-  then compiles once and runs the tests that belong to it. Errors: fix all of them, then compile again.
+Tests cost CPU that other workers need. How much is tested depends on what was finished, never on how many lines changed:
+
+| What happened | What runs |
+|---|---|
+| Small change, or a part of a feature | nothing, read the diff |
+| Feature finished, all its code and tests written | compile once, then once the tests of this feature |
+| Tests failed | fix all errors first, then only the failed tests |
+| Finished feature also changed code that others use (shared classes, database, protocol, DI) | the complete suite once, on the combined branch; several such features together need only one run |
+| Before a push of the combined branch, and at the end of the run | the complete suite once |
+| Nothing changed since the last green run | nothing, use that result |
+
+- Tests cover logic that can break, not every function and never every line. A small fix needs a new test only when the bug could come back unseen.
+- The `test-driven-development` skill (a test run for every small piece) doesn't count in a run, unless the project's CLAUDE.md or the user asks for it.
+- **A worker runs only the tests of its own feature.** Its report names the shared code it changed, the complete suite is your job.
 - Meanwhile nobody waits: the build runs in the background, the worker writes the next part in other files.
-- The complete test suite only for the combined branch: after several merged features, before a push, at the end. Not per feature.
 - You compile the combined branch after several merges too, not after each one. Broken: the merge commits show which one it was.
 - **Kotlin Multiplatform: only Android, for the whole run, for every worker** (user, 2026-12-28). Shared code that compiles there counts as
   compiled, desktop is as good as covered by it, and iOS is checked by the user separately anyway.
@@ -288,7 +303,7 @@ When the timer ends (every 20 minutes, from 85% usage on every 5):
    several clients if it has several users. Visible things: look at screenshots, light and dark.
 4. Findings go back to the worker as a list. Fixed: review and use again.
 5. Good: merge into the combined branch with one merge commit per feature (`--no-ff`), so a single
-   feature can still be taken out. After several merges: compile the combined branch, run the tests, push it if the git rights
+   feature can still be taken out. After several merges: compile the combined branch, run the complete suite once, push it if the git rights
    allow it. Also once at about 90% of every 5h window, so that finished work is on the server before the
    pause.
 6. Give the next task. Nothing left: do what the user chose for "work runs out".
@@ -334,7 +349,7 @@ Only at the real end of the run, not at a 5h stop in between. It takes about 3% 
 
 1. Every worker commits what compiles and sends a last report. Half finished work stays on its own
    branch, not in the combined one, and is named in the summary.
-2. Combined branch: compile (Android), tests, one last use. No time left for it: push what was last checked, and say so.
+2. Combined branch: compile (Android), the complete suite once (not again if it was green and nothing changed since), one last use. No time left for it: push what was last checked, and say so.
 3. Git only as far as the user allowed, pushes in the background (step 4). Never force-push. Release tags never.
    Say per repo whether the push really went through.
 4. Project files: finished items out of the to-do list, new findings in, changelog as the project wants it.

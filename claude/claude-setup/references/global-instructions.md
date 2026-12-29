@@ -28,7 +28,7 @@ After Merge or Override, show the user the resulting diff.
   - New task or idea: one line under "Next up" in the scratchpad `todo.md`, say "Noted: ..." in one short line, go on with the current work at the same spot. Start it only when the current task is done, in the order of the list.
   - Correction of the current task: include it now, it is part of that task. "Stop", "first do X" or "now": do that at once.
   - Several in one message: split them. Before the final reply: check "Next up", nothing may be forgotten.
-- Progress (asked, every few steps of long work, and at every step stop for review): one line "Step N / M · overall NN% - X done, next Y" (N = number of the current step, M = total step count of the whole task, so the user sees how many are left; overall % = whole task). N and % only go up; M changes only when steps are added or dropped, then say so.
+- Progress, never skip it (asked, every few steps of long work, and in every reply that ends a work step, also when only a small part was done): one line "Step N / M · overall NN% - X done, next Y" (N = number of the current step, M = total step count of the whole task, so the user sees how many are left; overall % = whole task). N and % only go up; M changes only when steps are added or dropped, then say so.
 - "Next to-do": first ask which item (top open items) and whether to commit first, then interview about it. Skip if session already settled it.
 - Code changes in small steps: max 5 changed files per step, read your own diff (compile only per batch, see "Builds"), then stop for user's diff review (user may edit); commit only on user's OK, then next step. Big multi-file changes in one go only on night shift or while user is away (user says so, or unattended run).
 

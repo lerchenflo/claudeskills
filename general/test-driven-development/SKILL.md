@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: Use when implementing any feature or bugfix, before writing implementation code
+description: Test-first workflow (red, green, refactor) for features and bugfixes. Use ONLY in projects whose CLAUDE.md asks for test-driven development, or when the user asks for it ("TDD", "test first"). Never use it in other projects.
 ---
 
 # Test-Driven Development (TDD)

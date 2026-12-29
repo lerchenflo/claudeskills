@@ -18,7 +18,7 @@ All shared code lives under `composeApp/src/commonMain/kotlin/<root-package>/`:
 ```
 app/                — App lifecycle, navigation, theme, logging
 ├── navigation/     — Route definitions, Navigator, ObserveAsEvents
-├── theme/          — SchneaggchatTheme, colors, typography
+├── theme/          — AppTheme, colors, typography
 └── logging/        — LoggingRepository, LogEntry
 
 chat/               — Chat feature
@@ -44,7 +44,7 @@ todolist/           — To-do list feature
 ├── data/
 └── presentation/
 
-schneaggmap/        — Map feature
+map/                — Map feature
 └── presentation/
 
 datasource/         — Shared data access layer
