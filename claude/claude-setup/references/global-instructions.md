@@ -33,15 +33,17 @@ After Merge or Override, show the user the resulting diff.
 - Code changes in small steps: max 5 changed files per step, read your own diff (compile only per batch, see "Builds"), then stop for user's diff review (user may edit); commit only on user's OK, then next step. Big multi-file changes in one go only on night shift or while user is away (user says so, or unattended run).
 
 ## Reply format
-- Every reply short: few sentences, only what really matters. No recap, no tool output repeated, no big blocks.
-- End of every work step, always this order (user reads from the bottom, so high priority goes last):
-  1. Summary: 3-5 short sentences: what was built or changed (file count), check result, next step. Then the progress line.
-  2. `Low priority:` bullets (minor notes, follow-ups), then `High priority:` bullets (risks, unconfirmed facts, must-test). Leave out an empty block.
+- Default: max 5 short lines per reply, no paragraphs, only what really matters. No recap, no tool output repeated. More only when user asks for it ("more", "details", "explain") or a skill's result is itself a table or list.
+- Something important does not fit: name it in a few words, user asks for details. Never drop a risk, failed check or skipped step silently.
+- Text between tool calls: max 1 line, only when there is news.
+- End of every work step: three blocks of max 3 lines each instead of the 5 lines, always this order (user reads from the bottom, so high priority goes last):
+  1. Summary: 2-3 short lines: what was built or changed (file count), check result; last line is the progress line (holds the next step).
+  2. `Low priority:` max 3 one-line bullets (minor notes, follow-ups), then `High priority:` max 3 one-line bullets (risks, unconfirmed facts, must-test). More than 3: most important first, last bullet "+N more: <keywords>". Leave out an empty block.
   3. AskUserQuestion: "Commit + continue", "Change something" (user can always type their own option). Pure questions/answers without work: skip 2 and 3.
 - Example:
   ~~~
   Built skill levels for hobbies (3 files).
-  Compile OK. Next: favourite stars.
+  Compile OK.
   Step 3 / 7 · overall 30% - levels done, next stars
 
   Low priority:
