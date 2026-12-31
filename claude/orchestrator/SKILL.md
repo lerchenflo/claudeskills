@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Turns this session into the organizer of a long run with several agents (other running sessions or subagents) - first makes sure Remote Control is on, asks a few start questions (tasks, workers, usage limits up to "use all tokens before the weekly reset", files or folders to work in or to leave alone, stop time, git rights, what to do when work runs out, away or here), starts only when the user types START THIS RUN, then hands out tasks, reviews every diff, lets features be really used, merges into one combined branch and writes a summary. Use when the user says "orchestrator", "use up all tokens", "organizer", "night run", "night shift", "work while I'm away / asleep", "manage the other agents", or invokes /orchestrator.
+description: Turns this session into the organizer of a long run with several agents (subagents and the running sessions the user picks) - first makes sure Remote Control is on, asks a few start questions (tasks, workers, usage limits up to "use all tokens before the weekly reset", files or folders to work in or to leave alone, stop time, git rights, what to do when work runs out, away or here), starts only when the user types START THIS RUN, then hands out tasks, reviews every diff, lets features be really used, merges into one combined branch and writes a summary. Use when the user says "orchestrator", "use up all tokens", "organizer", "night run", "night shift", "work while I'm away / asleep", "manage the other agents", or invokes /orchestrator.
 ---
 
 # Orchestrator
@@ -46,7 +46,7 @@ write to you while away. Only the user can turn it on: you can't, no command or 
 - Project rules: CLAUDE.md of every repo involved, the to-do list, plans in `docs/`.
 - `git status`, branch and unpushed commits of every repo. Open changes that aren't yours: ask
   about them at the start, never commit or stash them on your own.
-- Running sessions: `ListAgents`. Sessions on this device share the files; one on another device can only take part
+- Running sessions: `ListAgents`, only the list. **Message none of them**: the user first picks which ones take part. Sessions on this device share the files; one on another device can only take part
   through the git server, see "Workers on another device".
 - Usage: 5h and week with reset times (see the global CLAUDE.md, "Usage limits").
 - Answers of the last run: `~/.claude/state/orchestrator/<project folder name>.md`.
@@ -65,12 +65,12 @@ letters and the default marked. Fill in what you found (real task names, session
 said in the prompt is settled, don't ask it again. The user answers in their own words ("1b, 3: 96%, and also ..."); what
 they leave out gets the default.
 
-If saved answers exist: show them as the settled part, and ask only for the tasks and what is new.
+If saved answers exist: show them as the settled part, and ask only for the tasks, the sessions and what is new.
 
 | Question | Options | Default |
 |---|---|---|
 | Tasks and order | open items of the to-do list, in the order you propose; more than four: list them in the question text | night section of the to-do list, top to bottom |
-| Workers | the running sessions (multi select), only subagents, a session on another device | all running sessions, each with own subagents; none running: subagents |
+| Workers | every running session as its own letter with its name, repo and what it does as far as the list shows it; the user picks which ones take part. Besides: subagents, a session on another device | only subagents. A session takes part only when the user names it, see "The user picks the sessions" |
 | Usage limits | **5h**: end when this 5h window is used up / **week**: go on after every 5h reset, end before the weekly limit (at which %, usual 95) / **all**: use up all tokens until the weekly reset. Show with it: both values, both reset times, how many 5h windows are left until the weekly reset | all when the weekly reset is less than about a day away, else week |
 | Work that is not finished when the limit comes | **cut**: big tasks may start at any time, what is unfinished stays on its own branch / **finish**: start only what will probably be finished | cut with "all", else finish |
 | Where may be worked | only in these files or folders / everywhere except these files or folders; the user says one of the two | only where the tasks need it |
@@ -83,22 +83,31 @@ If saved answers exist: show them as the settled part, and ask only for the task
 Unclear tasks: ask about them in the same list, this is the last chance in an away run. A big feature without a
 plan needs either a plan (`planning` skill) or the user's word that the worker may decide by itself.
 
-Save the answers (without the tasks) to the state file. It stays on this device: never copy it, or
+Save the answers (without the tasks and the picked sessions) to the state file. It stays on this device: never copy it, or
 anything from a project, into this skill or its public repo.
+
+### The user picks the sessions
+
+A running session can belong to other work, have a long old context, or be kept for later (user, 2026-12-31).
+
+- Only sessions the user picked in this conversation take part. No answer to the question means none, only subagents. "All" counts only when the user says it.
+- Not picked: no message at all, not even the mode check, no task, no contract, no "run ended". Their files and branches stay alone too.
+- The pick counts for this run only. Saved answers never replace it: ask again every time, and name the last pick at most as a hint.
+- A session that starts later, or that you would like to add: only after the user names it. Away: go on without it.
 
 ### Start check, before any work
 
-Do it right after your first reply of step 2, while the user can still click. These checks are all you do before the start.
+Do your own part right after your first reply of step 2, the part with the other sessions as soon as the user has picked them, while the user can still click. These checks are all you do before the start.
 
-1. **Auto mode, every session.** You: `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --mode`. Then `SendMessage` to **every**
-   session you are going to use, all at once: "Which permission mode do you run in? Run only this command and answer with its
+1. **Auto mode, you and every picked session.** You: `bash ~/.claude/skills/claude-setup/usage-cap-hook.sh --mode`. Then `SendMessage` to the sessions
+   the user picked, only these, all at once: "Which permission mode do you run in? Run only this command and answer with its
    output", with the same command. Ready is only `auto` or `bypassPermissions`.
    - Another mode, `unknown`, a notice that the message is held for approval (that session runs in another mode than you), or no
      answer after 3 minutes (it probably waits at a permission question): name these sessions in the reply. The user switches
      them to auto mode (Shift+Tab) or leaves them out. Then really check again.
    - Not ready when the start sentence comes: check once more, start with the sessions that are ready and say which are left out.
      Your own session is not ready: don't start, say why.
-   - A session that joins later is checked before its first task. Sessions on another device check themselves the same way.
+   - A session the user adds later is checked before its first task. Sessions on another device check themselves the same way.
    - Never change a permission mode or permission settings yourself, and never tell a worker to do it.
 2. Tell the user what else could block the run: a login, a cable, an update, a closed lid.
 3. **Pushing allowed:** try it now: `scripts/git-remote.sh -C <repo> push --dry-run origin HEAD:refs/heads/<branch of the run>` for
@@ -166,7 +175,7 @@ in a message of their own, after they have seen the plan.
 
 ### The contract
 
-Every session of the run gets it right after the start sentence, all at once, as text in the message itself: a session that waits
+Every session the user picked gets it right after the start sentence, all at once, as text in the message itself: a session that waits
 in the foreground can't read a second message, and one that never opened `rules.md` doesn't know the rules. Send:
 
 > You are part of a run from now until <end>. I organize it: only I talk to the user, you talk only to me. These rules win over
@@ -394,7 +403,7 @@ Only at the real end of the run, not at a 5h stop in between. It takes about 3% 
 4. Project files: finished items out of the to-do list, new findings in, changelog as the project wants it.
 5. Clean up only what this run created: the run stop (`usage-cap-hook.sh --run-stop off`; a weekly stop you changed ends by itself), the timers and the keep-awake
    shell, containers, emulators, worktrees, test pictures, and feature branches that are fully in the combined branch. Look before you delete.
-6. End the run in every session, one message to all: "The run is over. Its rules and your answers from it no longer count: from now on
+6. End the run in every session that took part, one message to all of them: "The run is over. Its rules and your answers from it no longer count: from now on
    CLAUDE.md counts again, so ask before you act, stop for review, use AskUserQuestion. End your timer and every other background
    shell of the run. Start nothing new. Answer in one line: 'run ended', and what is not committed." No answer: name the session in the summary.
    Then the same counts for you: after the summary you are a normal session again.
