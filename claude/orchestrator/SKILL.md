@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Turns this session into the organizer of a long run with several agents (subagents and the running sessions the user picks) - first makes sure Remote Control is on, asks a few start questions (tasks, workers, usage limits up to "use all tokens before the weekly reset", files or folders to work in or to leave alone, stop time, git rights, what to do when work runs out, away or here), starts only when the user types START THIS RUN, then hands out tasks, reviews every diff, lets features be really used, merges into one combined branch and writes a summary. Use when the user says "orchestrator", "use up all tokens", "organizer", "night run", "night shift", "work while I'm away / asleep", "manage the other agents", or invokes /orchestrator.
+description: Turns this session into the organizer of a long run with several agents (subagents and the running sessions the user picks) - first makes sure Remote Control is on, asks a few start questions (tasks, workers, usage limits up to "use all tokens before the weekly reset", files or folders to work in or to leave alone, stop time, git rights, what to do when work runs out, away or here, output during the run on or off), starts only when the user types START THIS RUN, then hands out tasks, reviews every diff, lets features be really used, merges into one combined branch and writes a summary. Use when the user says "orchestrator", "use up all tokens", "organizer", "night run", "night shift", "work while I'm away / asleep", "manage the other agents", or invokes /orchestrator.
 ---
 
 # Orchestrator
@@ -79,6 +79,7 @@ If saved answers exist: show them as the settled part, and ask only for the task
 | Git rights | push the checked combined branch / merge into the main branch and push / local branches only | push the combined branch, no merge into the main branch |
 | When the work runs out | next open to-dos / test more / bug hunt with a report / own ideas / stop | next open to-dos that need no answer, then one complete test run, then bug hunt; no stop before the stop time |
 | Away or here | away: nobody asks anything / here: only you ask, never the workers | away |
+| Output during the run | **true**: short lines in the chat while it runs / **false**: no text at all until the end, only when the user asks. See "Output during the run" | false when away, true when here |
 
 Unclear tasks: ask about them in the same list, this is the last chance in an away run. A big feature without a
 plan needs either a plan (`planning` skill) or the user's word that the worker may decide by itself.
@@ -215,7 +216,7 @@ left of the week is lost. So with "all" the only mistake is to stop too early.
 Until the stop:
 
 - Nobody slows down, saves or wraps up. No smaller tasks "because the limit is near" (besides "finish" above), no question about it.
-- At the stop a hook refuses every tool. That is the plan, not an error: one short line, turn over. Work that isn't committed
+- At the stop a hook refuses every tool. That is the plan, not an error: one short line (output false: only `.`), turn over. Work that isn't committed
   stays in the worktree. The timer waits until 2 minutes after the reset without costing tokens, any number of times in a row.
 - Woken after the reset: new timer first, then read `todo.md`, then wake **every** worker at once ("go on where you stopped").
   Subagents that ended at the stop: `SendMessage`, they keep their context.
@@ -224,6 +225,24 @@ Until the stop:
 - Weekly limit at the stop and its reset is after the end of the run: the run is over. So keep `todo.md` good enough at every
   check that somebody could go on from it.
 - Woken after the weekly reset in a run with "all": only the summary and the clean-up, no new work.
+
+### Output during the run
+
+The user's answer (true or false) stands in `todo.md`, so it survives a compaction. It wins over the progress lines and step reports
+of the global CLAUDE.md, for you and every worker.
+
+**In both cases: nothing important exists only in the chat.** The user doesn't scroll back through a long run. `todo.md` has a section
+"For the user": whatever they must know, decide or do goes there at once, one line each with time and place: risks, failed or skipped checks,
+decisions made for them, open questions, refused permissions, failed pushes, changed behaviour. Done with later: tick it, don't delete it.
+
+- **true**: one or two short lines when something was finished, went wrong or was decided. Nothing at a check without news.
+- **false**: from the line that the run has started until the summary no text at all: none between tool calls, no progress, no "still running", no
+  questions, no push notifications. A turn can't end without text: write only `.`. Work, log, commits and messages to workers go on as always.
+  Something important, also an error: into "For the user", not into the chat.
+- With false only these are written: an answer when the user asks something (short, then silent again), one line that confirms a correction or new
+  task of the user, and the summary at the end. Nothing can go on any more, for nobody: that is the end of the run, so write the summary.
+- The user changes it at any time in their own words ("output on", "be quiet"). Note it in `todo.md`, confirm in one line. Switched to true: show the
+  open lines of "For the user" once. A question alone doesn't switch it.
 
 ### Nothing may wait for a click
 
@@ -341,7 +360,7 @@ Others (the user, another device) go on pushing during the run. The longer the c
 
 ## 5. Loop until everything is done
 
-1. A report arrives: tick `todo.md`, log it, answer open questions at once.
+1. A report arrives: tick `todo.md`, log it, copy its "for the user" lines into "For the user", answer open questions at once.
 2. **Review:** read the whole diff yourself. Right layer, small functions, reuse instead of copies,
    edge cases, contract kept, nothing outside the allowed folders. A worker's "done" is a claim, not a proof.
    Whoever reviews gets a page to read, not a wall of terminal text: `scripts/diff-page.py`, see "Diff page".
@@ -366,7 +385,7 @@ Also:
   whole run. Take the simplest sensible option, note question + decision. Needs something nobody
   allowed (delete, publish, production, money, private data): leave that item out, note it, go on.
 - Here: collect questions of the workers and write them as numbered text in the chat, with your choice for each. Never as a dialog, not
-  you either: it would stop the run until somebody clicks. Go on with your choice at once, the user can correct it at any time.
+  you either: it would stop the run until somebody clicks. Go on with your choice at once, the user can correct it at any time. Output false: into "For the user" instead of the chat.
 - The user writes in the middle of the run: that wins. Put it into `todo.md`, tell the workers concerned.
 - The user wrote to a worker directly: that wins too, the worker tells you. Put it into `todo.md`, change the plan, the contract and the tasks of
   the others where needed. Never give the worker an order against it.
@@ -408,7 +427,9 @@ Only at the real end of the run, not at a 5h stop in between. It takes about 3% 
    shell of the run. Start nothing new. Answer in one line: 'run ended', and what is not committed." No answer: name the session in the summary.
    Then the same counts for you: after the summary you are a normal session again.
 7. Diff page of the combined branch against the branch it goes to, one per repo.
-8. `summary.md` in the run folder, and a short version in the chat:
+8. `summary.md` in the run folder, and a short version in the chat, also with output false:
+   - first every open line of "For the user" in `todo.md`, the most important on top. Read the section again for it, never from memory, and leave none out, in
+     the chat neither: the user may have seen nothing of the run until now
    - the path of every diff page
    - what to build and test: branch + how, in what order to release if it matters
    - per task: done / partly / not, and how it was checked

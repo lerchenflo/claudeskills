@@ -35,10 +35,11 @@ Rules of an earlier run in your conversation no longer count, only this file doe
     Heavy jobs (builds, test suites, containers) only through `<path>/queue.sh <lane> <command>`. Never start the same build twice. Read the log before you call it green. Compile only
     Android, never iOS or desktop. Files only for them (`iosMain`, `desktopMain`, Swift): read them twice and name them in the report as "not compiled".
 11. Report to the organizer after every block: branch + commit, what works, how you checked it,
-    problems, decisions, files outside your folders. Then go on without waiting for an answer.
-12. Nobody watches your terminal: no progress texts there, reports in fragments, but every
-    name, path and error exact. Read only the parts of files you need.
-13. Usage: work at full speed until a hook refuses the tools (<98>%). Don't slow down or wrap up before. Then: one short line, turn
+    problems, decisions, files outside your folders. What the user must know, decide or do: own lines that start with "for the user:", the
+    organizer collects them for the summary. Then go on without waiting for an answer.
+12. Nobody watches your terminal: no texts there at all (a turn needs an end: only `.`), except an answer when the user writes to you
+    directly. Reports to the organizer in fragments, but every name, path and error exact. Read only the parts of files you need.
+13. Usage: work at full speed until a hook refuses the tools (<98>%). Don't slow down or wrap up before. Then: only `.`, turn
     over, nothing else. No summary "because the limit is near". Uncommitted work stays where it is. After the reset you are woken: go on at the same spot. Only the
     organizer changes the stop.
     You are a session, not a subagent: always have one background shell with
